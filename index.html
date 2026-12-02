@@ -1,0 +1,3510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MILLIONAIRE MIND | Read. Learn. Grow. Become Wealthy.</title>
+  <meta name="description" content="Premium digital ebook bookstore by M. Tamilarasan on personal finance, business, mindset, and self-growth in English & Tamil." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.1"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              white: '#FFFFFF',
+              black: '#111111',
+              gold: '#C9A227',
+              goldDark: '#A38119',
+              lightGold: '#F8F2DF',
+              grey: '#F7F8FA',
+              muted: '#6B7280',
+              blue: '#477BFF',
+              purple: '#805AD5',
+              green: '#16A34A',
+              orange: '#F59E0B'
+            }
+          },
+          fontFamily: {
+            heading: ['"Plus Jakarta Sans"', '"Manrope"', '"Noto Sans Tamil"', 'sans-serif'],
+            sans: ['"Inter"', '"Noto Sans Tamil"', 'sans-serif']
+          },
+          boxShadow: {
+            luxury: '0 20px 50px -15px rgba(17, 17, 17, 0.08)',
+            gold: '0 14px 34px -10px rgba(201, 162, 39, 0.35)',
+            book: '10px 16px 30px -8px rgba(17, 17, 17, 0.32)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 3D Book Cover Styling */
+    .book-3d {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 6px 14px 14px 6px;
+      box-shadow: 10px 14px 28px -8px rgba(17, 17, 17, 0.35), inset 3px 0 6px rgba(255, 255, 255, 0.25);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+    .book-3d::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 10px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(255,255,255,0.22) 55%, rgba(0,0,0,0.22) 100%);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .group:hover .book-3d {
+      transform: translateY(-4px) rotateY(-4deg);
+      box-shadow: 14px 20px 36px -8px rgba(201, 162, 39, 0.32);
+    }
+
+    /* Mobile Device Frame Preview */
+    .mobile-viewport-shell {
+      background: radial-gradient(circle at top, #F8F2DF 0%, #ECEEF2 100%);
+      padding: 24px 12px 48px;
+      min-height: calc(100vh - 44px);
+    }
+    .mobile-device-frame {
+      width: 100%;
+      max-width: 412px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border: 10px solid #111111;
+      border-radius: 38px;
+      box-shadow: 0 30px 70px -15px rgba(17, 17, 17, 0.35);
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+    }
+    .mobile-device-frame .desktop-only-nav { display: none !important; }
+    .mobile-device-frame .mobile-only-nav { display: flex !important; }
+    .mobile-device-frame .grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .mobile-device-frame .mobile-2-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .mobile-device-frame .hero-title-text {
+      font-size: 1.65rem !important;
+      line-height: 1.2 !important;
+    }
+    .mobile-device-frame .mobile-stack {
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+    .mobile-device-frame .mobile-full-btn {
+      width: 100% !important;
+      justify-content: center !important;
+    }
+    .mobile-device-frame .mobile-book-size {
+      width: 132px !important;
+      max-width: 100% !important;
+    }
+
+    @media (max-width: 640px) {
+      .mobile-viewport-shell {
+        padding: 0;
+        background: #FFFFFF;
+      }
+      .mobile-device-frame {
+        max-width: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Watermark for Demo Reader */
+    .sample-watermark {
+      background-image: repeating-linear-gradient(
+        -32deg,
+        rgba(201, 162, 39, 0.06) 0px,
+        rgba(201, 162, 39, 0.06) 24px,
+        transparent 24px,
+        transparent 90px
+      );
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SAFE STORAGE, APPWRITE CONFIG & SECURITY HELPERS
+    // =========================================================================
+    const DB_KEY = 'MILLIONAIRE_MIND_PROD_V4';
+    const APPWRITE_CFG_KEY = 'MILLIONAIRE_MIND_APPWRITE_CFG';
+    const ADMIN_SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+
+    // Pre-configured Appwrite IDs for Millionaire Mind
+    const DEFAULT_APPWRITE_CONFIG = {
+      endpoint: 'https://cloud.appwrite.io/v1',
+      projectId: '6b0fe8fb001c08830bfc',
+      databaseId: '6b0fec3e003372a13a9b',
+      collectionId: '',
+      documentId: 'store_state_main',
+      bucketId: '6b0fee27001dc0455fce'
+    };
+
+    function safeGetStorage(store, key) {
+      try { return store.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(store, key, val) {
+      try { store.setItem(key, val); } catch (e) {}
+    }
+    function safeRemoveStorage(store, key) {
+      try { store.removeItem(key); } catch (e) {}
+    }
+
+    function loadAppwriteConfig() {
+      try {
+        const saved = JSON.parse(safeGetStorage(localStorage, APPWRITE_CFG_KEY) || 'null');
+        return {
+          ...DEFAULT_APPWRITE_CONFIG,
+          ...(saved || {}),
+          projectId: (saved && saved.projectId) || DEFAULT_APPWRITE_CONFIG.projectId,
+          databaseId: (saved && saved.databaseId) || DEFAULT_APPWRITE_CONFIG.databaseId,
+          bucketId: (saved && saved.bucketId) || DEFAULT_APPWRITE_CONFIG.bucketId
+        };
+      } catch (e) {
+        return { ...DEFAULT_APPWRITE_CONFIG };
+      }
+    }
+
+    let APPWRITE_CFG = loadAppwriteConfig();
+    let appwriteSyncStatus = (APPWRITE_CFG.projectId && APPWRITE_CFG.databaseId && APPWRITE_CFG.collectionId)
+      ? 'Connecting to Appwrite...'
+      : 'Appwrite Ready (Add Collection ID in Admin)';
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeAssetURL(url) {
+      if (!url || typeof url !== 'string') return false;
+      const clean = url.trim();
+      if (clean.startsWith('data:image/') || clean.startsWith('data:application/pdf')) return true;
+      try {
+        const parsed = new URL(clean, window.location.origin);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function formatCurrency(amount) {
+      const n = Number(amount || 0);
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    // =========================================================================
+    // 2. DEFAULT DATABASE (ZERO FAKE SALES, REAL STARTER CATALOG & POLICIES)
+    // =========================================================================
+    function createDefaultDB() {
+      return {
+        settings: {
+          brandName: 'MILLIONAIRE MIND',
+          tagline: 'READ. LEARN. GROW. BECOME WEALTHY.',
+          adminPassword: 'MM@Tamil#2026!Wealth',
+          upiId: 'millionairemind@okicici',
+          merchantName: 'MILLIONAIRE MIND PUBLISHING',
+          customQrImage: '',
+          paymentTimerMinutes: 10,
+          requireAdminVerification: true,
+          bankDetails: {
+            bankName: 'ICICI Bank',
+            accountHolder: 'M. Tamilarasan',
+            accountNumber: '123401509876',
+            ifscCode: 'ICIC0001234',
+            branch: 'Chennai Main Branch',
+            notes: 'Private owner settlement account (Hidden from public storefront).'
+          },
+          supportEmail: 'support@millionairemind.in',
+          whatsappNumber: '+91 98765 43210'
+        },
+        cms: {
+          heroBadge: 'PREMIUM DIGITAL PUBLISHING HOUSE',
+          heroHeadline: 'YOUR NEXT BOOK COULD CHANGE YOUR LIFE.',
+          heroSubheadline: 'Discover powerful books on money, business, mindset and personal growth. Learn practical ideas. Build better habits. Create a better future.',
+          announcementBar: '🔥 INSTANT DIGITAL DELIVERY • USE CODE WEALTH20 FOR 20% OFF YOUR ORDER',
+          aboutHeadline: 'KNOWLEDGE IS THE FIRST STEP TOWARD WEALTH.',
+          aboutBody: 'Millionaire Mind is a digital publishing platform created to make practical knowledge about money, business, personal growth and life accessible to everyone.',
+          author: {
+            name: 'M. Tamilarasan',
+            role: 'Founder, Author & Digital Entrepreneur',
+            bio: 'M. Tamilarasan is an aspiring author, entrepreneur and digital creator passionate about personal finance, business, self-growth and practical knowledge. Through his books, he aims to help beginners understand money, explore business opportunities and develop a mindset for continuous growth.'
+          },
+          policies: {
+            privacy: 'Privacy Policy — Millionaire Mind\n\nWe collect only the essential details required to process your ebook order, deliver your digital PDF downloads, and maintain your customer library (Name, Email Address, Phone Number, and Purchase Records). We never sell, rent, or trade your personal information to third parties. Anonymous session analytics are used solely to improve website performance.',
+            terms: 'Terms & Conditions — Millionaire Mind\n\nAll digital ebooks, sample chapters, and PDF files sold on Millionaire Mind are licensed strictly for personal, non-commercial reading by the verified buyer. Redistributing, reselling, uploading to public file-sharing sites, or reproducing our copyrighted publications without written permission from M. Tamilarasan is strictly prohibited.',
+            refund: 'Refund & Cancellation Policy — Millionaire Mind\n\nBecause ebooks are instant-access digital products, orders cannot be cancelled once the full PDF file has been unlocked or downloaded. However, if you experience a duplicate payment, technical download failure, or verified billing discrepancy within 7 days of purchase, contact support@millionairemind.in with your Order ID for prompt resolution.',
+            delivery: 'Digital Product Delivery Policy — Millionaire Mind\n\nOnce your UPI / QR / Gateway payment is verified, your purchased ebook is unlocked immediately inside your My Library dashboard with unlimited online reading and direct PDF download access. Confirmation details are also logged for your registered email address.'
+          }
+        },
+        categories: [
+          { id: 'cat-finance', name: 'Personal Finance', color: '#16A34A', desc: 'Master saving, budgeting, investing, and long-term wealth creation.' },
+          { id: 'cat-business', name: 'Business & Entrepreneurship', color: '#477BFF', desc: 'Start, scale, and systemize profitable digital and local businesses.' },
+          { id: 'cat-mindset', name: 'Mindset & Self Growth', color: '#805AD5', desc: 'Build unbreakable discipline, millionaire habits, and clarity.' },
+          { id: 'cat-tamil', name: 'Tamil Books', color: '#C9A227', desc: 'Practical wealth and business wisdom written in clear, powerful Tamil.' }
+        ],
+        books: [
+          {
+            id: 'book-1',
+            title: 'The Millionaire Money Blueprint',
+            subtitle: '7 Practical Rules to Master Cashflow, Eliminate Debt & Build Lasting Assets',
+            author: 'M. Tamilarasan',
+            language: 'English',
+            categoryId: 'cat-finance',
+            originalPrice: 499,
+            salePrice: 299,
+            pages: 148,
+            format: 'PDF + Online Reader',
+            badge: 'Bestseller',
+            featured: true,
+            coverBg: 'linear-gradient(145deg, #111111 0%, #262216 100%)',
+            coverImage: '',
+            pdfDataUrl: '',
+            pdfFileName: '',
+            shortDesc: 'A step-by-step system for beginners and professionals to escape paycheck-to-paycheck living and build compounding wealth.',
+            learnings: [
+              'How to structure the 50/30/20 Wealth Allocation System on any income',
+              'The exact debt-snowball method to become 100% debt-free faster',
+              'How to build a 6-month emergency fortress before investing',
+              'Simple compounding habits that turn small monthly savings into wealth'
+            ],
+            toc: [
+              'Chapter 1: Why Hard Work Alone Never Creates Wealth',
+              'Chapter 2: The Cashflow Control Dashboard',
+              'Chapter 3: Destroying High-Interest Debt Forever',
+              'Chapter 4: Building Your First Income-Producing Asset',
+              'Chapter 5: The 10-Year Millionaire Habit Loop'
+            ],
+            samplePages: [
+              'PAGE 1 — INTRODUCTION: Wealth is rarely the result of a single lucky windfall. It is the inevitable outcome of clear financial rules practiced consistently over years. In this blueprint, you will replace financial guesswork with a repeatable monthly operating system.',
+              'PAGE 2 — CHAPTER 1 (EXCERPT): Most people earn money, pay everyone else first—landlords, banks, subscriptions—and save whatever is left. Usually, nothing is left. The Millionaire Rule reverses this equation: Pay Your Freedom Fund First.',
+              'PAGE 3 — THE 3 BUCKET RULE: Every rupee entering your bank account must immediately be assigned a job: 1) Essential Living, 2) Growth & Investments, 3) Skill & Business Expansion. When money has a clear assignment, impulse spending disappears.'
+            ],
+            fullChapters: [
+              'CHAPTER 1: WHY HARD WORK ALONE NEVER CREATES WEALTH\nTrue financial freedom begins when your assets generate more income than your daily expenses. Track every rupee for 30 days, eliminate silent subscription leaks, and automate a minimum 20% wealth transfer on payday.',
+              'CHAPTER 2: THE CASHFLOW CONTROL DASHBOARD\nSeparate your money into three dedicated bank accounts: Income Hub, Living Expenses, and Wealth Vault. Never carry the debit card of your Wealth Vault in your daily wallet.',
+              'CHAPTER 3: DESTROYING HIGH-INTEREST DEBT FOREVER\nList every debt from smallest balance to largest. Pay minimums on all except the smallest, attack the smallest with every extra rupee, and roll each freed payment into the next.',
+              'CHAPTER 4: BUILDING YOUR FIRST INCOME-PRODUCING ASSET\nUse your surplus cashflow to acquire skills, digital products, index funds, or cash-flowing micro-businesses that pay you even while you sleep.'
+            ]
+          },
+          {
+            id: 'book-2',
+            title: 'பணக்கார மனநிலை (Millionaire Mindset in Tamil)',
+            subtitle: 'பணம், தொழில் மற்றும் சுயமுன்னேற்றத்திற்கான 10 நடைமுறை விதிகள்',
+            author: 'M. Tamilarasan',
+            language: 'Tamil',
+            categoryId: 'cat-tamil',
+            originalPrice: 399,
+            salePrice: 249,
+            pages: 132,
+            format: 'PDF + Online Reader',
+            badge: 'Bestseller',
+            featured: true,
+            coverBg: 'linear-gradient(145deg, #1A1508 0%, #3B2E0D 100%)',
+            coverImage: '',
+            pdfDataUrl: '',
+            pdfFileName: '',
+            shortDesc: 'சாதாரண நிலையிலிருந்து பொருளாதார சுதந்திரத்தை அடைய உதவும் எளிய தமிழ் வழிகாட்டி நூல்.',
+            learnings: [
+              'பணத்தைப் பற்றிய தவறான நம்பிக்கைகளை மாற்றி வெற்றியாளர் சிந்தனையை உருவாக்குதல்',
+              'மாத வருமானத்தில் சேமிப்பு மற்றும் முதலீட்டைத் தொடங்கும் எளிய வழிமுறைகள்',
+              'சிறிய முதலீட்டில் சுயதொழில் மற்றும் டிஜிட்டல் வருமானம் உருவாக்கும் ரகசியங்கள்',
+              'தினசரி நேர மேலாண்மை மற்றும் ஒழுக்கமான பழக்கவழக்கங்கள்'
+            ],
+            toc: [
+              'அத்தியாயம் 1: பணக்கார மனநிலையின் அடிப்படை',
+              'அத்தியாயம் 2: வருமானத்தை அதிகரிக்கும் 5 வழிகள்',
+              'அத்தியாயம் 3: சேமிப்பிலிருந்து முதலீடு நோக்கி',
+              'அத்தியாயம் 4: சுயதொழில் மற்றும் டிஜிட்டல் வாய்ப்புகள்'
+            ],
+            samplePages: [
+              'பக்கம் 1 — முன்னுரை: வாழ்க்கையில் பெரிய மாற்றம் என்பது ஒரே நாளில் நடப்பதல்ல; அது நாம் தினமும் எடுக்கும் சிறிய முடிவுகளின் கூட்டுத்தொகையாகும். பணத்தைப் பற்றிய சரியான புரிதல் இருக்கும்போது யாராலும் பொருளாதார வளர்ச்சியை அடைய முடியும்.',
+              'பக்கம் 2 — அத்தியாயம் 1: பணக்காரர்களுக்கும் சாதாரண மனிதர்களுக்கும் உள்ள முக்கிய வேறுபாடு அவர்களின் சிந்தனை முறையே. பணத்தைச் செலவு செய்வதற்கு முன், அந்தப் பணம் எப்படி மீண்டும் வருமானம் தரும் என்று சிந்திப்பதே வெற்றியின் முதல் படி.'
+            ],
+            fullChapters: [
+              'அத்தியாயம் 1: பணக்கார மனநிலையின் அடிப்படை\nஉங்கள் வருமானம் உயர வேண்டுமென்றால் முதலில் உங்கள் அறிவும் திறமையும் உயர வேண்டும். தினமும் 30 நிமிடங்கள் நிதி மற்றும் தொழில் சார்ந்த புத்தகங்களைப் படிப்பதை வழக்கமாக்குங்கள்.',
+              'அத்தியாயம் 2: வருமானத்தை அதிகரிக்கும் 5 வழிகள்\nஒரே வருமானத்தை மட்டுமே நம்பியிருக்காமல், உங்கள் திறமைக்கு ஏற்ற கூடுதல் வருமான வழிகளை (Side Hustle & Digital Assets) உருவாக்குங்கள்.',
+              'அத்தியாயம் 3: சேமிப்பிலிருந்து முதலீடு நோக்கி\nவருமானம் வந்தவுடன் குறைந்தது 20% தொகையை தனியாக சேமித்து, பாதுகாப்பான மற்றும் வளர்ச்சி தரும் முதலீடுகளில் ஈடுபடுத்துங்கள்.'
+            ]
+          },
+          {
+            id: 'book-3',
+            title: 'Zero to Digital Empire',
+            subtitle: 'How to Launch, Automate & Scale a Profitable Digital Product Business',
+            author: 'M. Tamilarasan',
+            language: 'English',
+            categoryId: 'cat-business',
+            originalPrice: 599,
+            salePrice: 349,
+            pages: 164,
+            format: 'PDF + Online Reader',
+            badge: 'New Release',
+            featured: true,
+            coverBg: 'linear-gradient(145deg, #0F172A 0%, #1E293B 100%)',
+            coverImage: '',
+            pdfDataUrl: '',
+            pdfFileName: '',
+            shortDesc: 'Build high-margin digital assets, ebooks, and automated online sales systems with minimal startup capital.',
+            learnings: [
+              'How to validate a profitable niche in 48 hours without spending on ads',
+              'Creating high-value digital products customers eagerly buy and recommend',
+              'Building a high-converting storefront and trust funnel',
+              'Scaling customer lifetime value with bundles and repeat offers'
+            ],
+            toc: [
+              'Chapter 1: Why Digital Assets Beat Physical Inventory',
+              'Chapter 2: Finding Urgent Problems People Pay to Solve',
+              'Chapter 3: Crafting an Irresistible Offer & Cover',
+              'Chapter 4: Automated Delivery & Customer Trust Systems'
+            ],
+            samplePages: [
+              'PAGE 1 — INTRODUCTION: In the digital economy, you can build an asset once and deliver it to ten thousand readers with zero shipping cost and near-zero marginal expense.',
+              'PAGE 2 — CHAPTER 1: Every successful digital business solves a clear, painful problem—making money, saving time, improving health, or mastering a high-income skill.'
+            ],
+            fullChapters: [
+              'CHAPTER 1: WHY DIGITAL ASSETS BEAT PHYSICAL INVENTORY\nDigital publishing eliminates warehouse rent, damaged stock, and shipping delays while giving you global reach from a single laptop.',
+              'CHAPTER 2: FINDING URGENT PROBLEMS PEOPLE PAY TO SOLVE\nFocus on evergreen human desires: financial security, career growth, business systems, and personal confidence.'
+            ]
+          },
+          {
+            id: 'book-4',
+            title: 'Unbreakable Discipline & Focus',
+            subtitle: 'Master Your Daily Habits, Beat Procrastination & Execute Like the Top 1%',
+            author: 'M. Tamilarasan',
+            language: 'English',
+            categoryId: 'cat-mindset',
+            originalPrice: 349,
+            salePrice: 199,
+            pages: 118,
+            format: 'PDF + Online Reader',
+            badge: 'Featured',
+            featured: true,
+            coverBg: 'linear-gradient(145deg, #1F1635 0%, #111111 100%)',
+            coverImage: '',
+            pdfDataUrl: '',
+            pdfFileName: '',
+            shortDesc: 'Practical daily routines and mental frameworks to eliminate distractions and finish what you start.',
+            learnings: [
+              'The 90-Minute Deep Work Block for massive daily output',
+              'How to design your environment so good habits become effortless',
+              'Overcoming fear, self-doubt, and perfectionism'
+            ],
+            toc: [
+              'Chapter 1: Discipline Over Motivation',
+              'Chapter 2: The Morning Victory Protocol',
+              'Chapter 3: Eliminating Digital Distractions'
+            ],
+            samplePages: [
+              'PAGE 1 — CHAPTER 1: Motivation is weather—it changes every morning. Discipline is climate—it defines who you become over a decade.'
+            ],
+            fullChapters: [
+              'CHAPTER 1: DISCIPLINE OVER MOTIVATION\nStop waiting to feel inspired. Set a non-negotiable 60-minute daily execution window before checking social media or messages.'
+            ]
+          }
+        ],
+        coupons: [
+          { id: 'cpn-1', code: 'WEALTH20', type: 'percent', value: 20, minOrder: 200, active: true, usedCount: 0 },
+          { id: 'cpn-2', code: 'MIND50', type: 'fixed', value: 50, minOrder: 199, active: true, usedCount: 0 }
+        ],
+        customTools: [
+          {
+            id: 'tool-compound',
+            title: 'Wealth Compounding Calculator',
+            category: 'Personal Finance',
+            description: 'Calculate how monthly savings grow over 5 to 30 years with compounding returns.',
+            type: 'compound',
+            active: true
+          },
+          {
+            id: 'tool-budget',
+            title: '50/30/20 Smart Budget Splitter',
+            category: 'Money Management',
+            description: 'Enter your monthly income to instantly split Needs, Wants, and Wealth Investments.',
+            type: 'budget',
+            active: true
+          }
+        ],
+        customers: [],
+        orders: [],
+        reviews: [],
+        contactMessages: [],
+        analyticsEvents: [],
+        notifications: [],
+        auditLogs: []
+      };
+    }
+
+    function loadDB() {
+      const defaults = createDefaultDB();
+      try {
+        const raw = safeGetStorage(localStorage, DB_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          settings: {
+            ...defaults.settings,
+            ...(parsed.settings || {}),
+            bankDetails: { ...defaults.settings.bankDetails, ...(parsed.settings?.bankDetails || {}) }
+          },
+          cms: {
+            ...defaults.cms,
+            ...(parsed.cms || {}),
+            author: { ...defaults.cms.author, ...(parsed.cms?.author || {}) },
+            policies: { ...defaults.cms.policies, ...(parsed.cms?.policies || {}) }
+          }
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    let DB = loadDB();
+
+    // =========================================================================
+    // APPWRITE CLOUD LIVE DATABASE & STORAGE ENGINE
+    // =========================================================================
+    function getAppwriteClients() {
+      if (typeof Appwrite === 'undefined' || !APPWRITE_CFG.projectId) return null;
+      try {
+        const client = new Appwrite.Client()
+          .setEndpoint(APPWRITE_CFG.endpoint || 'https://cloud.appwrite.io/v1')
+          .setProject(APPWRITE_CFG.projectId);
+        return {
+          client,
+          databases: new Appwrite.Databases(client),
+          storage: new Appwrite.Storage(client)
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function pullFromAppwriteCloud() {
+      const aw = getAppwriteClients();
+      if (!aw || !APPWRITE_CFG.databaseId || !APPWRITE_CFG.collectionId) return false;
+      try {
+        appwriteSyncStatus = 'Syncing from Appwrite...';
+        const doc = await aw.databases.getDocument(
+          APPWRITE_CFG.databaseId,
+          APPWRITE_CFG.collectionId,
+          APPWRITE_CFG.documentId || 'store_state_main'
+        );
+        if (doc && doc.payload) {
+          const cloudData = JSON.parse(doc.payload);
+          const defaults = createDefaultDB();
+          DB = {
+            ...defaults,
+            ...cloudData,
+            settings: {
+              ...defaults.settings,
+              ...(cloudData.settings || {}),
+              bankDetails: { ...defaults.settings.bankDetails, ...(cloudData.settings?.bankDetails || {}) }
+            },
+            cms: {
+              ...defaults.cms,
+              ...(cloudData.cms || {}),
+              author: { ...defaults.cms.author, ...(cloudData.cms?.author || {}) },
+              policies: { ...defaults.cms.policies, ...(cloudData.cms?.policies || {}) }
+            }
+          };
+          safeSetStorage(localStorage, DB_KEY, JSON.stringify(DB));
+          appwriteSyncStatus = 'Live Cloud Connected ✓';
+          renderApp();
+          return true;
+        }
+      } catch (err) {
+        appwriteSyncStatus = 'Cloud Ready (First Push Pending)';
+      }
+      return false;
+    }
+
+    let _cloudPushTimer = null;
+    function pushToAppwriteCloud() {
+      const aw = getAppwriteClients();
+      if (!aw || !APPWRITE_CFG.databaseId || !APPWRITE_CFG.collectionId) return;
+      clearTimeout(_cloudPushTimer);
+      _cloudPushTimer = setTimeout(async () => {
+        try {
+          appwriteSyncStatus = 'Saving to Appwrite...';
+          const leanDB = JSON.parse(JSON.stringify(DB));
+          leanDB.books = (leanDB.books || []).map(b => ({
+            ...b,
+            coverImage: (b.coverImage && b.coverImage.length > 150000) ? '' : b.coverImage,
+            pdfDataUrl: (b.pdfDataUrl && b.pdfDataUrl.length > 250000) ? '' : b.pdfDataUrl
+          }));
+          const payloadStr = JSON.stringify(leanDB);
+          const docId = APPWRITE_CFG.documentId || 'store_state_main';
+          try {
+            await aw.databases.updateDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.collectionId, docId, { payload: payloadStr });
+          } catch (updateErr) {
+            await aw.databases.createDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.collectionId, docId, { payload: payloadStr });
+          }
+          appwriteSyncStatus = 'Live Cloud Synced ✓';
+        } catch (err) {
+          appwriteSyncStatus = 'Cloud Sync Error: ' + (err.message || 'Check Permissions');
+        }
+      }, 450);
+    }
+
+    async function uploadFileToAppwriteBucket(file) {
+      const aw = getAppwriteClients();
+      if (!aw || !APPWRITE_CFG.bucketId) return null;
+      try {
+        const res = await aw.storage.createFile(APPWRITE_CFG.bucketId, Appwrite.ID.unique(), file);
+        const ep = (APPWRITE_CFG.endpoint || 'https://cloud.appwrite.io/v1').replace(/\/$/, '');
+        return `${ep}/storage/buckets/${APPWRITE_CFG.bucketId}/files/${res.$id}/view?project=${APPWRITE_CFG.projectId}`;
+      } catch (e) {
+        showToast('Appwrite Bucket upload failed, using local fallback.');
+        return null;
+      }
+    }
+
+    function saveAppwriteSettings(form) {
+      APPWRITE_CFG = {
+        endpoint: form.endpoint.value.trim() || 'https://cloud.appwrite.io/v1',
+        projectId: form.projectId.value.trim(),
+        databaseId: form.databaseId.value.trim(),
+        collectionId: form.collectionId.value.trim(),
+        documentId: form.documentId.value.trim() || 'store_state_main',
+        bucketId: form.bucketId.value.trim()
+      };
+      safeSetStorage(localStorage, APPWRITE_CFG_KEY, JSON.stringify(APPWRITE_CFG));
+      logAudit('APPWRITE_CONFIG_UPDATED', APPWRITE_CFG.projectId || 'Local', 'Updated Cloud Sync settings');
+      showToast('Appwrite Cloud settings saved! Syncing now...');
+      pushToAppwriteCloud();
+      renderApp();
+    }
+
+    function saveDB() {
+      safeSetStorage(localStorage, DB_KEY, JSON.stringify(DB));
+      pushToAppwriteCloud();
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE & SESSION
+    // =========================================================================
+    const STATE = {
+      route: 'home',
+      viewportMode: 'website',
+      mobileMenuOpen: false,
+      selectedBookId: null,
+      samplePageIdx: 0,
+      readerPageIdx: 0,
+      readerZoom: 100,
+      readerTheme: 'light',
+      searchQuery: '',
+      filterCategory: 'all',
+      filterLanguage: 'all',
+      sortBy: 'featured',
+      viewLayout: 'grid',
+      cart: [],
+      appliedCoupon: '',
+      activeOrderId: null,
+      paymentTimerSec: 600,
+      paymentInterval: null,
+      currentUserId: safeGetStorage(sessionStorage, 'MM_USER_ID') || null,
+      adminAuthed: false,
+      adminLoginAt: Number(safeGetStorage(sessionStorage, 'MM_ADMIN_AT') || 0),
+      adminFailedAttempts: 0,
+      adminLockedUntil: 0,
+      adminTab: 'dashboard',
+      editingBookId: null,
+      draftBookCoverImage: '',
+      draftBookPdfDataUrl: '',
+      draftBookPdfFileName: '',
+      editingCouponId: null,
+      activeToolId: 'tool-compound',
+      toastMessage: ''
+    };
+
+    function restoreAdminSession() {
+      const flag = safeGetStorage(sessionStorage, 'MM_ADMIN_AUTH');
+      const at = Number(safeGetStorage(sessionStorage, 'MM_ADMIN_AT') || 0);
+      if (flag === '1' && at && (Date.now() - at) < ADMIN_SESSION_TIMEOUT_MS) {
+        STATE.adminAuthed = true;
+        STATE.adminLoginAt = at;
+      } else {
+        STATE.adminAuthed = false;
+        safeRemoveStorage(sessionStorage, 'MM_ADMIN_AUTH');
+        safeRemoveStorage(sessionStorage, 'MM_ADMIN_AT');
+      }
+    }
+    restoreAdminSession();
+
+    function showToast(msg) {
+      STATE.toastMessage = msg;
+      renderToast();
+      clearTimeout(STATE._toastTimer);
+      STATE._toastTimer = setTimeout(() => {
+        STATE.toastMessage = '';
+        renderToast();
+      }, 3400);
+    }
+
+    function renderToast() {
+      let el = document.getElementById('mm-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'mm-toast';
+        document.body.appendChild(el);
+      }
+      if (!STATE.toastMessage) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = `
+        <div class="fixed bottom-5 right-5 z-[9999] max-w-sm px-4 py-3 rounded-2xl bg-brand-black text-white border border-brand-gold shadow-2xl flex items-center gap-2.5 text-xs font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-gold shrink-0"></span>
+          <span>${escapeHTML(STATE.toastMessage)}</span>
+        </div>
+      `;
+    }
+
+    function logAudit(action, target, details = '') {
+      DB.auditLogs.unshift({
+        id: uid('aud'),
+        action,
+        target,
+        details,
+        timestamp: new Date().toISOString()
+      });
+      if (DB.auditLogs.length > 250) DB.auditLogs = DB.auditLogs.slice(0, 250);
+      saveDB();
+    }
+
+    function pushAdminNotification(type, title, body) {
+      DB.notifications.unshift({
+        id: uid('ntf'),
+        type,
+        title,
+        body,
+        read: false,
+        timestamp: new Date().toISOString()
+      });
+      if (DB.notifications.length > 100) DB.notifications = DB.notifications.slice(0, 100);
+    }
+
+    // =========================================================================
+    // 4. VISITOR & COUNTRY ANALYTICS + DIRECT MESSAGE HANDLERS
+    // =========================================================================
+    function detectVisitorGeo() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const lang = (navigator.language || 'en-IN').toUpperCase();
+        if (tz.includes('Calcutta') || tz.includes('Kolkata') || lang.endsWith('-IN')) return { country: 'India', code: 'IN' };
+        if (tz.includes('Dubai') || tz.includes('Muscat') || lang.endsWith('-AE')) return { country: 'United Arab Emirates', code: 'AE' };
+        if (tz.includes('Singapore') || lang.endsWith('-SG')) return { country: 'Singapore', code: 'SG' };
+        if (tz.includes('Kuala_Lumpur') || lang.endsWith('-MY')) return { country: 'Malaysia', code: 'MY' };
+        if (tz.includes('London') || lang.endsWith('-GB')) return { country: 'United Kingdom', code: 'GB' };
+        if (tz.includes('America/') || lang.endsWith('-US')) return { country: 'United States', code: 'US' };
+        if (tz.includes('Toronto') || lang.endsWith('-CA')) return { country: 'Canada', code: 'CA' };
+        if (tz.includes('Australia/') || lang.endsWith('-AU')) return { country: 'Australia', code: 'AU' };
+        if (tz.includes('Colombo') || lang.endsWith('-LK')) return { country: 'Sri Lanka', code: 'LK' };
+        const regionPart = tz.split('/')[0];
+        return { country: regionPart ? `${regionPart} (${tz})` : 'India', code: 'GL' };
+      } catch (e) {
+        return { country: 'India', code: 'IN' };
+      }
+    }
+
+    function trackEvent(type, meta = {}) {
+      if (!DB) return;
+      let sid = safeGetStorage(sessionStorage, 'MM_VISITOR_SID');
+      if (!sid) {
+        sid = uid('vis');
+        safeSetStorage(sessionStorage, 'MM_VISITOR_SID', sid);
+      }
+      const geo = detectVisitorGeo();
+      DB.analyticsEvents.push({
+        id: uid('evt'),
+        sessionId: sid,
+        type,
+        country: geo.country,
+        device: STATE.viewportMode === 'mobile' || window.innerWidth < 768 ? 'Mobile' : 'Desktop',
+        meta,
+        timestamp: new Date().toISOString()
+      });
+      if (DB.analyticsEvents.length > 500) DB.analyticsEvents = DB.analyticsEvents.slice(-500);
+      saveDB();
+    }
+
+    function submitViewerNeedMessage(form) {
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const country = (form.country?.value || detectVisitorGeo().country).trim();
+      const topic = form.topic.value;
+      const message = form.message.value.trim();
+      if (!name || !message) return;
+
+      DB.contactMessages.unshift({
+        id: uid('msg'),
+        name,
+        email,
+        country,
+        topic,
+        message,
+        status: 'New',
+        adminNote: '',
+        createdAt: new Date().toISOString()
+      });
+      pushAdminNotification('message', `New ${topic}`, `${name} (${country}): ${message.slice(0, 60)}`);
+      saveDB();
+      form.reset();
+      showToast('Your message & book request was sent directly to the Owner!');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & VIEWPORT SWITCHING
+    // =========================================================================
+    function navigate(route, params = {}) {
+      if (params.bookId) STATE.selectedBookId = params.bookId;
+      if (params.category) STATE.filterCategory = params.category;
+      if (params.language) STATE.filterLanguage = params.language;
+      if (route === 'sample-reader') STATE.samplePageIdx = 0;
+      if (route === 'full-reader') STATE.readerPageIdx = 0;
+
+      STATE.route = route;
+      STATE.mobileMenuOpen = false;
+      window.location.hash = route;
+      trackEvent('page_view', { page: route, bookId: params.bookId || null });
+      renderApp();
+
+      const frame = document.querySelector('.mobile-device-frame');
+      if (frame) frame.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setViewportMode(mode) {
+      STATE.viewportMode = mode;
+      renderApp();
+    }
+
+    function getCurrentCustomer() {
+      if (!STATE.currentUserId) return null;
+      return DB.customers.find(c => c.id === STATE.currentUserId) || null;
+    }
+
+    // =========================================================================
+    // 6. CART, COUPONS, CHECKOUT, UPI QR PAYMENT & PDF GENERATION
+    // =========================================================================
+    function addToCart(bookId) {
+      const book = DB.books.find(b => b.id === bookId);
+      if (!book) return;
+      if (!STATE.cart.includes(bookId)) {
+        STATE.cart.push(bookId);
+        trackEvent('add_to_cart', { bookId });
+        showToast(`Added "${book.title}" to cart.`);
+      } else {
+        showToast('Book is already in your cart.');
+      }
+      renderApp();
+    }
+
+    function addAllBooksToCart() {
+      DB.books.forEach(b => {
+        if (!STATE.cart.includes(b.id)) STATE.cart.push(b.id);
+      });
+      if (!STATE.appliedCoupon) STATE.appliedCoupon = 'WEALTH20';
+      showToast('All Millionaire Mind books added with 20% bundle coupon!');
+      navigate('cart');
+    }
+
+    function removeFromCart(bookId) {
+      STATE.cart = STATE.cart.filter(id => id !== bookId);
+      renderApp();
+    }
+
+    function buyNow(bookId) {
+      if (!STATE.cart.includes(bookId)) STATE.cart.push(bookId);
+      trackEvent('buy_now', { bookId });
+      navigate('checkout');
+    }
+
+    function applyCouponCode(codeInput) {
+      const clean = (codeInput || '').trim().toUpperCase();
+      if (!clean) {
+        STATE.appliedCoupon = '';
+        renderApp();
+        return;
+      }
+      const cpn = DB.coupons.find(c => c.code.toUpperCase() === clean && c.active);
+      if (!cpn) {
+        showToast('Invalid or inactive coupon code.');
+        return;
+      }
+      const totals = calculateCartTotals(clean);
+      if (totals.subtotal < cpn.minOrder) {
+        showToast(`Minimum order of ${formatCurrency(cpn.minOrder)} required for ${cpn.code}.`);
+        return;
+      }
+      STATE.appliedCoupon = cpn.code;
+      showToast(`Coupon ${cpn.code} applied!`);
+      renderApp();
+    }
+
+    function calculateCartTotals(couponOverride) {
+      const books = STATE.cart.map(id => DB.books.find(b => b.id === id)).filter(Boolean);
+      const subtotal = books.reduce((sum, b) => sum + Number(b.salePrice || 0), 0);
+      const code = (couponOverride !== undefined ? couponOverride : STATE.appliedCoupon || '').toUpperCase();
+      const cpn = DB.coupons.find(c => c.code.toUpperCase() === code && c.active);
+      let discount = 0;
+      if (cpn && subtotal >= Number(cpn.minOrder || 0)) {
+        discount = cpn.type === 'percent'
+          ? Math.round((subtotal * Number(cpn.value)) / 100)
+          : Math.min(subtotal, Number(cpn.value));
+      }
+      return {
+        books,
+        subtotal,
+        discount,
+        couponCode: discount > 0 ? cpn.code : '',
+        total: Math.max(0, subtotal - discount)
+      };
+    }
+
+    function startCheckoutOrder(form) {
+      const name = form.name.value.trim();
+      const email = form.email.value.trim().toLowerCase();
+      const phone = form.phone.value.trim();
+      if (!name || !email || !phone) {
+        showToast('Please enter your name, email, and phone number.');
+        return;
+      }
+      const totals = calculateCartTotals();
+      if (!totals.books.length) {
+        showToast('Your cart is empty.');
+        return;
+      }
+
+      let customer = DB.customers.find(c => c.email.toLowerCase() === email);
+      if (customer && customer.status === 'Blocked') {
+        showToast('This account is suspended. Please contact support.');
+        return;
+      }
+      if (!customer) {
+        customer = {
+          id: uid('cust'),
+          name,
+          email,
+          phone,
+          password: '',
+          status: 'Active',
+          purchasedBookIds: [],
+          createdAt: new Date().toISOString()
+        };
+        DB.customers.unshift(customer);
+      }
+
+      const orderId = 'MM-' + Math.floor(100000 + Math.random() * 900000);
+      const order = {
+        id: orderId,
+        customerId: customer.id,
+        customerName: name,
+        customerEmail: email,
+        customerPhone: phone,
+        bookIds: totals.books.map(b => b.id),
+        bookTitles: totals.books.map(b => b.title),
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        couponCode: totals.couponCode,
+        amount: totals.total,
+        status: 'Awaiting Payment',
+        paymentStatus: 'Pending',
+        utrReference: '',
+        createdAt: new Date().toISOString(),
+        paidAt: null
+      };
+
+      if (totals.couponCode) {
+        const cpn = DB.coupons.find(c => c.code === totals.couponCode);
+        if (cpn) cpn.usedCount = (cpn.usedCount || 0) + 1;
+      }
+
+      DB.orders.unshift(order);
+      saveDB();
+      STATE.activeOrderId = orderId;
+      startPaymentCountdown();
+      navigate('qr-payment');
+    }
+
+    function startPaymentCountdown() {
+      clearInterval(STATE.paymentInterval);
+      STATE.paymentTimerSec = Math.max(1, Number(DB.settings.paymentTimerMinutes || 10)) * 60;
+      STATE.paymentInterval = setInterval(() => {
+        if (STATE.route !== 'qr-payment') {
+          clearInterval(STATE.paymentInterval);
+          return;
+        }
+        STATE.paymentTimerSec -= 1;
+        const timerEl = document.getElementById('qr-countdown-display');
+        if (timerEl) {
+          const m = String(Math.floor(Math.max(0, STATE.paymentTimerSec) / 60)).padStart(2, '0');
+          const s = String(Math.max(0, STATE.paymentTimerSec) % 60).padStart(2, '0');
+          timerEl.textContent = `${m}:${s}`;
+        }
+        if (STATE.paymentTimerSec <= 0) {
+          clearInterval(STATE.paymentInterval);
+          const ord = DB.orders.find(o => o.id === STATE.activeOrderId);
+          if (ord && ord.paymentStatus === 'Pending') {
+            ord.status = 'Expired';
+            ord.paymentStatus = 'Expired';
+            saveDB();
+            renderApp();
+          }
+        }
+      }, 1000);
+    }
+
+    function submitCustomerUtr(orderId, utrInput) {
+      const ord = DB.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      const utr = (utrInput || '').trim();
+      if (utr.length < 6) {
+        showToast('Please enter your valid 12-digit UPI Transaction / UTR Reference ID.');
+        return;
+      }
+      ord.utrReference = utr;
+      ord.paymentStatus = 'Pending Verification';
+      ord.status = 'Payment Processing';
+      pushAdminNotification('payment', 'Payment UTR Submitted', `Order ${ord.id} (${formatCurrency(ord.amount)}) • UTR: ${utr}`);
+      saveDB();
+      showToast('UTR submitted! Payment is now under verification.');
+      renderApp();
+    }
+
+    function verifyAndUnlockOrder(orderId, sourceLabel = 'Admin Verification') {
+      const ord = DB.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      ord.paymentStatus = 'Paid';
+      ord.status = 'Completed';
+      ord.paidAt = new Date().toISOString();
+      if (!ord.utrReference) ord.utrReference = 'VERIFIED-' + Date.now().toString().slice(-6);
+
+      const cust = DB.customers.find(c => c.id === ord.customerId || c.email.toLowerCase() === ord.customerEmail.toLowerCase());
+      if (cust) {
+        ord.bookIds.forEach(bid => {
+          if (!cust.purchasedBookIds.includes(bid)) cust.purchasedBookIds.push(bid);
+        });
+        STATE.currentUserId = cust.id;
+        safeSetStorage(sessionStorage, 'MM_USER_ID', cust.id);
+      }
+
+      STATE.cart = [];
+      STATE.appliedCoupon = '';
+      logAudit('PAYMENT_VERIFIED', ord.id, `${sourceLabel} • Amount: ${formatCurrency(ord.amount)}`);
+      saveDB();
+      clearInterval(STATE.paymentInterval);
+      showToast(`Order ${ord.id} verified! Ebooks unlocked.`);
+      if (STATE.route === 'qr-payment') {
+        navigate('payment-success');
+      } else {
+        renderApp();
+      }
+    }
+
+    function customerHasPurchasedBook(bookId) {
+      const cust = getCurrentCustomer();
+      if (cust && cust.purchasedBookIds.includes(bookId)) return true;
+      return DB.orders.some(o => o.paymentStatus === 'Paid' && o.bookIds.includes(bookId) && (!cust || o.customerEmail.toLowerCase() === cust.email.toLowerCase()));
+    }
+
+    function copyTextToClipboard(text, label = 'Copied') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label}: ${text}`);
+      } catch (e) {
+        showToast(text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadBookPDF(bookId) {
+      const book = DB.books.find(b => b.id === bookId);
+      if (!book) return;
+      if (!customerHasPurchasedBook(bookId) && !STATE.adminAuthed) {
+        showToast('Please purchase this book first to download the full PDF.');
+        return;
+      }
+
+      const safeTitle = book.title.replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+      if (book.pdfDataUrl && (book.pdfDataUrl.startsWith('data:application/pdf') || isSafeAssetURL(book.pdfDataUrl))) {
+        const link = document.createElement('a');
+        link.href = book.pdfDataUrl;
+        link.target = '_blank';
+        link.download = book.pdfFileName || `${safeTitle}_MillionaireMind.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`Downloading ${book.title} PDF...`);
+        return;
+      }
+
+      const escapePdfText = (t) => String(t || '')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+
+      const rawLines = [
+        'MILLIONAIRE MIND - OFFICIAL LICENSED EBOOK',
+        '==================================================',
+        `Title: ${book.title}`,
+        `Author: ${book.author}`,
+        `Language: ${book.language}`,
+        '--------------------------------------------------',
+        '',
+        ...book.fullChapters.flatMap(ch => ch.split('\n').concat(['']))
+      ];
+
+      const wrapped = [];
+      rawLines.forEach(line => {
+        if (line.length <= 78) {
+          wrapped.push(line);
+        } else {
+          const words = line.split(' ');
+          let curr = '';
+          words.forEach(w => {
+            if ((curr + ' ' + w).trim().length > 78) {
+              wrapped.push(curr.trim());
+              curr = w;
+            } else {
+              curr = (curr + ' ' + w).trim();
+            }
+          });
+          if (curr) wrapped.push(curr);
+        }
+      });
+
+      const contentOps = ['BT', '/F1 11 Tf', '50 770 Td', '14 TL'];
+      wrapped.slice(0, 48).forEach(line => {
+        contentOps.push(`(${escapePdfText(line)}) Tj`);
+        contentOps.push('T*');
+      });
+      contentOps.push('ET');
+      const streamStr = contentOps.join('\n');
+
+      const objects = [
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj',
+        `4 0 obj << /Length ${streamStr.length} >> stream\n${streamStr}\nendstream endobj`,
+        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj'
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objects.forEach(obj => {
+        offsets.push(pdf.length);
+        pdf += obj + '\n';
+      });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      offsets.slice(1).forEach(off => {
+        pdf += String(off).padStart(10, '0') + ' 00000 n \n';
+      });
+      pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+      const blob = new Blob([pdf], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeTitle}_MillionaireMind.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Downloaded "${book.title}" as PDF!`);
+    }
+
+    // =========================================================================
+    // 7. CUSTOMER AUTHENTICATION
+    // =========================================================================
+    function handleCustomerRegister(form) {
+      const name = form.name.value.trim();
+      const email = form.email.value.trim().toLowerCase();
+      const phone = form.phone.value.trim();
+      const password = form.password.value;
+      if (!name || !email || !password) return;
+
+      let existing = DB.customers.find(c => c.email.toLowerCase() === email);
+      if (existing && existing.password) {
+        showToast('An account with this email already exists. Please sign in.');
+        return;
+      }
+      if (existing) {
+        existing.name = name;
+        existing.phone = phone || existing.phone;
+        existing.password = password;
+      } else {
+        existing = {
+          id: uid('cust'),
+          name,
+          email,
+          phone,
+          password,
+          status: 'Active',
+          purchasedBookIds: [],
+          createdAt: new Date().toISOString()
+        };
+        DB.customers.unshift(existing);
+      }
+      saveDB();
+      STATE.currentUserId = existing.id;
+      safeSetStorage(sessionStorage, 'MM_USER_ID', existing.id);
+      showToast(`Welcome to Millionaire Mind, ${existing.name}!`);
+      navigate('library');
+    }
+
+    function handleCustomerLogin(form) {
+      const email = form.email.value.trim().toLowerCase();
+      const password = form.password.value;
+      const cust = DB.customers.find(c => c.email.toLowerCase() === email);
+      if (!cust || (cust.password && cust.password !== password)) {
+        showToast('Invalid email or password.');
+        return;
+      }
+      if (cust.status === 'Blocked') {
+        showToast('Your account is suspended. Please contact support.');
+        return;
+      }
+      STATE.currentUserId = cust.id;
+      safeSetStorage(sessionStorage, 'MM_USER_ID', cust.id);
+      showToast(`Welcome back, ${cust.name}!`);
+      navigate('library');
+    }
+
+    function customerLogout() {
+      STATE.currentUserId = null;
+      safeRemoveStorage(sessionStorage, 'MM_USER_ID');
+      showToast('Signed out of customer account.');
+      navigate('home');
+    }
+
+    // =========================================================================
+    // 8. ADMIN AUTHENTICATION & FULL CRUD ACTIONS
+    // =========================================================================
+    function handleAdminUnlock(form) {
+      if (Date.now() < STATE.adminLockedUntil) {
+        const waitSec = Math.ceil((STATE.adminLockedUntil - Date.now()) / 1000);
+        showToast(`Too many attempts. Try again in ${waitSec}s.`);
+        return;
+      }
+      const pwd = form.password.value;
+      if (pwd === DB.settings.adminPassword) {
+        STATE.adminAuthed = true;
+        STATE.adminLoginAt = Date.now();
+        STATE.adminFailedAttempts = 0;
+        safeSetStorage(sessionStorage, 'MM_ADMIN_AUTH', '1');
+        safeSetStorage(sessionStorage, 'MM_ADMIN_AT', String(STATE.adminLoginAt));
+        logAudit('ADMIN_LOGIN', 'Owner Gateway', 'Unlocked Admin Control Room');
+        showToast('Admin Control Room unlocked.');
+        renderApp();
+      } else {
+        STATE.adminFailedAttempts += 1;
+        if (STATE.adminFailedAttempts >= 5) {
+          STATE.adminLockedUntil = Date.now() + 60000;
+          STATE.adminFailedAttempts = 0;
+        }
+        logAudit('ADMIN_LOGIN_FAILED', 'Owner Gateway', 'Incorrect master password attempt');
+        showToast('Incorrect Master Password.');
+      }
+    }
+
+    function adminLogout() {
+      STATE.adminAuthed = false;
+      safeRemoveStorage(sessionStorage, 'MM_ADMIN_AUTH');
+      safeRemoveStorage(sessionStorage, 'MM_ADMIN_AT');
+      showToast('Admin Control Room locked.');
+      navigate('home');
+    }
+
+    function startEditBook(bookId) {
+      STATE.editingBookId = bookId;
+      const b = bookId ? DB.books.find(x => x.id === bookId) : null;
+      STATE.draftBookCoverImage = b ? (b.coverImage || '') : '';
+      STATE.draftBookPdfDataUrl = b ? (b.pdfDataUrl || '') : '';
+      STATE.draftBookPdfFileName = b ? (b.pdfFileName || '') : '';
+      renderApp();
+    }
+
+    async function handleBookCoverUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (PNG, JPG, WEBP).');
+        return;
+      }
+      const cloudUrl = await uploadFileToAppwriteBucket(file);
+      if (cloudUrl) {
+        STATE.draftBookCoverImage = cloudUrl;
+        const urlInput = document.getElementById('book-cover-url-input');
+        if (urlInput) urlInput.value = cloudUrl;
+        const previewBox = document.getElementById('admin-vertical-cover-preview');
+        if (previewBox) previewBox.innerHTML = renderAdminVerticalCoverPreview();
+        showToast('Cover uploaded to Appwrite Cloud! Click Save Ebook.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        STATE.draftBookCoverImage = ev.target.result;
+        const urlInput = document.getElementById('book-cover-url-input');
+        if (urlInput) urlInput.value = '';
+        const previewBox = document.getElementById('admin-vertical-cover-preview');
+        if (previewBox) previewBox.innerHTML = renderAdminVerticalCoverPreview();
+        showToast('Front cover image loaded! Click Save Ebook to apply.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleBookPdfUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf') {
+        showToast('Please select a valid .pdf ebook file.');
+        return;
+      }
+      const cloudPdfUrl = await uploadFileToAppwriteBucket(file);
+      if (cloudPdfUrl) {
+        STATE.draftBookPdfDataUrl = cloudPdfUrl;
+        STATE.draftBookPdfFileName = file.name;
+        const label = document.getElementById('admin-pdf-filename');
+        if (label) label.textContent = `Cloud PDF Ready: ${file.name}`;
+        showToast(`Uploaded "${file.name}" to Appwrite Cloud!`);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        STATE.draftBookPdfDataUrl = ev.target.result;
+        STATE.draftBookPdfFileName = file.name;
+        const label = document.getElementById('admin-pdf-filename');
+        if (label) label.textContent = `Attached PDF: ${file.name}`;
+        showToast(`Attached PDF "${file.name}". Click Save Ebook to save.`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdminVerticalCoverPreview() {
+      const titleInput = document.getElementById('book-title-input');
+      const langInput = document.getElementById('book-lang-input');
+      const urlInput = document.getElementById('book-cover-url-input');
+      const title = (titleInput?.value || 'BOOK COVER PREVIEW').trim();
+      const lang = langInput?.value || 'English';
+      const urlVal = (urlInput?.value || '').trim();
+      const imgSrc = STATE.draftBookCoverImage || (isSafeAssetURL(urlVal) ? urlVal : '');
+
+      if (imgSrc) {
+        return `
+          <div class="w-28 mx-auto book-3d bg-brand-black">
+            <img src="${escapeHTML(imgSrc)}" alt="Cover Preview" class="w-full h-full object-cover object-top" />
+          </div>
+          <div class="text-[10px] text-center text-brand-green font-bold mt-2">Vertical Front Cover Ready</div>
+        `;
+      }
+      return `
+        <div class="w-28 mx-auto book-3d p-3 flex flex-col justify-between text-white" style="background: linear-gradient(145deg, #111111 0%, #262216 100%);">
+          <div class="text-[8px] font-extrabold tracking-widest text-brand-gold uppercase">${escapeHTML(lang)}</div>
+          <div class="font-heading font-extrabold text-[11px] leading-snug line-clamp-4">${escapeHTML(title)}</div>
+          <div class="text-[8px] text-gray-300 border-t border-white/15 pt-1">MILLIONAIRE MIND</div>
+        </div>
+        <div class="text-[10px] text-center text-brand-muted mt-2">Default Gold 3D Cover</div>
+      `;
+    }
+
+    function saveBookFromAdmin(form) {
+      const title = form.title.value.trim();
+      const subtitle = form.subtitle.value.trim();
+      const author = form.author.value.trim() || 'M. Tamilarasan';
+      const language = form.language.value;
+      const categoryId = form.categoryId.value;
+      const originalPrice = Number(form.originalPrice.value || 499);
+      const salePrice = Number(form.salePrice.value || 299);
+      const pages = Number(form.pages.value || 120);
+      const badge = form.badge.value;
+      const shortDesc = form.shortDesc.value.trim();
+      const sampleText = form.sampleText.value.trim();
+      const fullText = form.fullText.value.trim();
+      const coverUrl = (form.coverUrl?.value || '').trim();
+
+      const finalCoverImage = STATE.draftBookCoverImage || (isSafeAssetURL(coverUrl) ? coverUrl : '');
+
+      const bookPayload = {
+        id: STATE.editingBookId || uid('book'),
+        title,
+        subtitle,
+        author,
+        language,
+        categoryId,
+        originalPrice,
+        salePrice,
+        pages,
+        format: 'PDF + Online Reader',
+        badge,
+        featured: true,
+        coverBg: language === 'Tamil'
+          ? 'linear-gradient(145deg, #1A1508 0%, #3B2E0D 100%)'
+          : 'linear-gradient(145deg, #111111 0%, #262216 100%)',
+        coverImage: finalCoverImage,
+        pdfDataUrl: STATE.draftBookPdfDataUrl || '',
+        pdfFileName: STATE.draftBookPdfFileName || '',
+        shortDesc: shortDesc || 'Practical wealth and mindset ebook from Millionaire Mind.',
+        learnings: [
+          'Actionable financial and mindset systems you can apply immediately',
+          'Step-by-step frameworks designed for long-term wealth growth'
+        ],
+        toc: ['Chapter 1: Core Foundations', 'Chapter 2: Practical Execution Plan'],
+        samplePages: sampleText ? sampleText.split('\n\n') : ['PAGE 1 — FREE SAMPLE PREVIEW: ' + title],
+        fullChapters: fullText ? fullText.split('\n\n') : ['CHAPTER 1: ' + title + '\n' + shortDesc]
+      };
+
+      if (STATE.editingBookId) {
+        const idx = DB.books.findIndex(b => b.id === STATE.editingBookId);
+        if (idx !== -1) DB.books[idx] = { ...DB.books[idx], ...bookPayload };
+        logAudit('BOOK_UPDATED', title, `Price: ${formatCurrency(salePrice)}`);
+        showToast(`Updated "${title}".`);
+      } else {
+        DB.books.unshift(bookPayload);
+        logAudit('BOOK_ADDED', title, `Price: ${formatCurrency(salePrice)}`);
+        showToast(`Published new book "${title}".`);
+      }
+
+      STATE.editingBookId = null;
+      STATE.draftBookCoverImage = '';
+      STATE.draftBookPdfDataUrl = '';
+      STATE.draftBookPdfFileName = '';
+      saveDB();
+      renderApp();
+    }
+
+    function deleteBookFromAdmin(bookId) {
+      const b = DB.books.find(x => x.id === bookId);
+      if (!b) return;
+      DB.books = DB.books.filter(x => x.id !== bookId);
+      logAudit('BOOK_DELETED', b.title, 'Removed book from catalog');
+      saveDB();
+      showToast(`Deleted "${b.title}".`);
+      renderApp();
+    }
+
+    function addCategoryFromAdmin(form) {
+      const name = form.name.value.trim();
+      const color = form.color.value || '#C9A227';
+      const desc = form.desc.value.trim();
+      if (!name) return;
+      DB.categories.push({ id: uid('cat'), name, color, desc });
+      logAudit('CATEGORY_ADDED', name, '');
+      saveDB();
+      form.reset();
+      showToast(`Added category "${name}".`);
+      renderApp();
+    }
+
+    function deleteCategoryFromAdmin(catId) {
+      const cat = DB.categories.find(c => c.id === catId);
+      if (!cat) return;
+      DB.categories = DB.categories.filter(c => c.id !== catId);
+      logAudit('CATEGORY_DELETED', cat.name, '');
+      saveDB();
+      showToast(`Removed category "${cat.name}".`);
+      renderApp();
+    }
+
+    async function handleQrImageUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid QR image (PNG/JPG/WEBP).');
+        return;
+      }
+      const cloudUrl = await uploadFileToAppwriteBucket(file);
+      if (cloudUrl) {
+        DB.settings.customQrImage = cloudUrl;
+        logAudit('QR_IMAGE_UPLOADED', 'Payment QR', cloudUrl);
+        saveDB();
+        showToast('Custom Payment QR uploaded to Appwrite Cloud!');
+        renderApp();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        DB.settings.customQrImage = ev.target.result;
+        logAudit('QR_IMAGE_UPLOADED', 'Payment QR', file.name);
+        saveDB();
+        showToast('Custom Payment QR image uploaded and active!');
+        renderApp();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function savePaymentSettingsFromAdmin(form) {
+      DB.settings.upiId = form.upiId.value.trim();
+      DB.settings.merchantName = form.merchantName.value.trim();
+      DB.settings.paymentTimerMinutes = Math.max(1, Number(form.paymentTimerMinutes.value || 10));
+      const qrUrl = form.customQrUrl.value.trim();
+      if (qrUrl) {
+        if (isSafeAssetURL(qrUrl)) {
+          DB.settings.customQrImage = qrUrl;
+        } else {
+          showToast('Invalid QR image URL. Use HTTPS or upload an image file.');
+          return;
+        }
+      }
+      DB.settings.bankDetails = {
+        bankName: form.bankName.value.trim(),
+        accountHolder: form.accountHolder.value.trim(),
+        accountNumber: form.accountNumber.value.trim(),
+        ifscCode: form.ifscCode.value.trim(),
+        branch: form.branch.value.trim(),
+        notes: form.bankNotes.value.trim()
+      };
+      logAudit('PAYMENT_SETTINGS_UPDATED', DB.settings.upiId, 'Updated UPI, QR & Private Bank Settings');
+      saveDB();
+      showToast('Bank, QR & UPI payment settings saved!');
+      renderApp();
+    }
+
+    function clearCustomQrImage() {
+      DB.settings.customQrImage = '';
+      logAudit('QR_IMAGE_CLEARED', 'Payment QR', 'Reverted to dynamic UPI QR');
+      saveDB();
+      showToast('Reverted to dynamic UPI QR.');
+      renderApp();
+    }
+
+    function saveCouponFromAdmin(form) {
+      const code = form.code.value.trim().toUpperCase();
+      const type = form.type.value;
+      const value = Number(form.value.value || 10);
+      const minOrder = Number(form.minOrder.value || 0);
+      if (!code || value <= 0) return;
+
+      if (STATE.editingCouponId) {
+        const idx = DB.coupons.findIndex(c => c.id === STATE.editingCouponId);
+        if (idx !== -1) {
+          DB.coupons[idx] = { ...DB.coupons[idx], code, type, value, minOrder };
+        }
+        logAudit('COUPON_UPDATED', code, `${type === 'percent' ? value + '%' : formatCurrency(value)} off`);
+        STATE.editingCouponId = null;
+        showToast(`Coupon ${code} updated!`);
+      } else {
+        DB.coupons.unshift({ id: uid('cpn'), code, type, value, minOrder, active: true, usedCount: 0 });
+        logAudit('COUPON_CREATED', code, `${type === 'percent' ? value + '%' : formatCurrency(value)} off`);
+        showToast(`Coupon ${code} created!`);
+      }
+      saveDB();
+      renderApp();
+    }
+
+    function toggleCouponActive(couponId) {
+      const c = DB.coupons.find(x => x.id === couponId);
+      if (!c) return;
+      c.active = !c.active;
+      logAudit('COUPON_TOGGLED', c.code, c.active ? 'Activated' : 'Disabled');
+      saveDB();
+      renderApp();
+    }
+
+    function deleteCouponFromAdmin(couponId) {
+      const c = DB.coupons.find(x => x.id === couponId);
+      if (!c) return;
+      DB.coupons = DB.coupons.filter(x => x.id !== couponId);
+      logAudit('COUPON_DELETED', c.code, '');
+      saveDB();
+      showToast(`Deleted coupon ${c.code}.`);
+      renderApp();
+    }
+
+    function addCustomTool(form) {
+      const title = form.title.value.trim();
+      const category = form.category.value.trim() || 'Finance Tool';
+      const description = form.description.value.trim();
+      if (!title) return;
+      DB.customTools.push({
+        id: uid('tool'),
+        title,
+        category,
+        description,
+        type: 'compound',
+        active: true
+      });
+      logAudit('TOOL_ADDED', title, '');
+      saveDB();
+      form.reset();
+      showToast(`Added tool "${title}".`);
+      renderApp();
+    }
+
+    function toggleCustomTool(toolId) {
+      const t = DB.customTools.find(x => x.id === toolId);
+      if (!t) return;
+      t.active = !t.active;
+      saveDB();
+      renderApp();
+    }
+
+    function deleteCustomTool(toolId) {
+      DB.customTools = DB.customTools.filter(x => x.id !== toolId);
+      saveDB();
+      showToast('Removed website tool.');
+      renderApp();
+    }
+
+    function saveCmsAndPolicies(form) {
+      DB.cms.heroHeadline = form.heroHeadline.value.trim();
+      DB.cms.heroSubheadline = form.heroSubheadline.value.trim();
+      DB.cms.announcementBar = form.announcementBar.value.trim();
+      DB.cms.aboutHeadline = form.aboutHeadline.value.trim();
+      DB.cms.aboutBody = form.aboutBody.value.trim();
+      DB.cms.author.name = form.authorName.value.trim();
+      DB.cms.author.bio = form.authorBio.value.trim();
+      DB.cms.policies.privacy = form.policyPrivacy.value.trim();
+      DB.cms.policies.terms = form.policyTerms.value.trim();
+      DB.cms.policies.refund = form.policyRefund.value.trim();
+      DB.cms.policies.delivery = form.policyDelivery.value.trim();
+      const newPwd = form.newAdminPassword.value.trim();
+      if (newPwd && newPwd.length >= 6) {
+        DB.settings.adminPassword = newPwd;
+      }
+      logAudit('CMS_POLICIES_UPDATED', 'Website Content & Policies', '');
+      saveDB();
+      showToast('Homepage, Policies & Security Settings updated!');
+      renderApp();
+    }
+
+    function toggleCustomerBlock(customerId) {
+      const c = DB.customers.find(x => x.id === customerId);
+      if (!c) return;
+      c.status = c.status === 'Blocked' ? 'Active' : 'Blocked';
+      logAudit('USER_STATUS_CHANGED', c.email, `Status set to ${c.status}`);
+      saveDB();
+      showToast(`User ${c.name} is now ${c.status}.`);
+      renderApp();
+    }
+
+    function toggleMessageResolved(msgId) {
+      const m = (DB.contactMessages || []).find(x => x.id === msgId);
+      if (!m) return;
+      m.status = m.status === 'Resolved' ? 'New' : 'Resolved';
+      logAudit('MESSAGE_STATUS_UPDATED', m.name, `Marked ${m.status}`);
+      saveDB();
+      renderApp();
+    }
+
+    function deleteViewerMessage(msgId) {
+      const m = (DB.contactMessages || []).find(x => x.id === msgId);
+      if (!m) return;
+      DB.contactMessages = (DB.contactMessages || []).filter(x => x.id !== msgId);
+      logAudit('MESSAGE_DELETED', m.name, 'Removed viewer message');
+      saveDB();
+      showToast('Message deleted.');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE WEALTH TOOLS CALCULATORS
+    // =========================================================================
+    function updateCompoundCalc() {
+      const monthly = Number(document.getElementById('calc-monthly')?.value || 5000);
+      const rate = Number(document.getElementById('calc-rate')?.value || 12);
+      const years = Number(document.getElementById('calc-years')?.value || 15);
+      const months = years * 12;
+      const r = rate / 100 / 12;
+      const futureVal = r > 0
+        ? monthly * ((Math.pow(1 + r, months) - 1) / r) * (1 + r)
+        : monthly * months;
+      const invested = monthly * months;
+      const out = document.getElementById('calc-compound-output');
+      if (out) {
+        out.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-brand-grey"><div class="text-[11px] text-gray-500">Total Invested</div><div class="font-heading font-extrabold text-sm mt-0.5">${formatCurrency(Math.round(invested))}</div></div>
+            <div class="p-3 rounded-xl bg-brand-lightGold"><div class="text-[11px] text-brand-goldDark">Wealth Gained</div><div class="font-heading font-extrabold text-sm text-brand-goldDark mt-0.5">${formatCurrency(Math.round(futureVal - invested))}</div></div>
+            <div class="p-3 rounded-xl bg-brand-black text-brand-gold"><div class="text-[11px] text-gray-300">Projected Corpus</div><div class="font-heading font-extrabold text-base mt-0.5">${formatCurrency(Math.round(futureVal))}</div></div>
+          </div>
+        `;
+      }
+    }
+
+    function updateBudgetCalc() {
+      const income = Number(document.getElementById('calc-income')?.value || 50000);
+      const out = document.getElementById('calc-budget-output');
+      if (out) {
+        out.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-brand-grey"><div class="text-[11px] text-gray-500">50% Essential Needs</div><div class="font-heading font-extrabold text-sm mt-0.5">${formatCurrency(Math.round(income * 0.5))}</div></div>
+            <div class="p-3 rounded-xl bg-blue-50"><div class="text-[11px] text-brand-blue">30% Lifestyle Wants</div><div class="font-heading font-extrabold text-sm text-brand-blue mt-0.5">${formatCurrency(Math.round(income * 0.3))}</div></div>
+            <div class="p-3 rounded-xl bg-green-50"><div class="text-[11px] text-brand-green">20% Wealth & Savings</div><div class="font-heading font-extrabold text-sm text-brand-green mt-0.5">${formatCurrency(Math.round(income * 0.2))}</div></div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 10. UI COMPONENTS (BOOK COVER, CARD, NAVBAR, FOOTER, QR SVG)
+    // =========================================================================
+    function renderBookCoverVisual(book, sizeClass = 'w-full') {
+      if (book.coverImage && isSafeAssetURL(book.coverImage)) {
+        return `
+          <div class="${sizeClass} book-3d bg-brand-black">
+            <img src="${escapeHTML(book.coverImage)}" alt="${escapeHTML(book.title)}" class="w-full h-full object-cover object-top" />
+          </div>
+        `;
+      }
+      return `
+        <div class="${sizeClass} book-3d p-4 flex flex-col justify-between text-white select-none" style="background:${book.coverBg || 'linear-gradient(145deg,#111,#262216)'}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[9px] font-extrabold tracking-widest uppercase text-brand-gold">${escapeHTML(book.language)}</span>
+            <span class="px-1.5 py-0.5 rounded bg-brand-gold/20 text-brand-gold text-[8px] font-bold">PDF</span>
+          </div>
+          <div class="my-auto py-2">
+            <div class="w-6 h-0.5 bg-brand-gold mb-2"></div>
+            <h4 class="font-heading font-extrabold text-sm sm:text-base leading-snug line-clamp-4">${escapeHTML(book.title)}</h4>
+          </div>
+          <div class="border-t border-white/15 pt-2 flex items-center justify-between text-[9px] text-gray-300">
+            <span class="truncate">${escapeHTML(book.author)}</span>
+            <span class="text-brand-gold font-bold">MM</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBookCard(book) {
+      const cat = DB.categories.find(c => c.id === book.categoryId);
+      const owned = customerHasPurchasedBook(book.id);
+      const discountPct = book.originalPrice > book.salePrice
+        ? Math.round(((book.originalPrice - book.salePrice) / book.originalPrice) * 100)
+        : 0;
+
+      return `
+        <div class="group rounded-3xl border border-gray-200/90 bg-white p-4 sm:p-5 shadow-luxury hover:border-brand-gold transition flex flex-col justify-between">
+          <div>
+            <div onclick="navigate('book-details', { bookId: '${book.id}' })" class="cursor-pointer bg-brand-grey/70 rounded-2xl p-4 sm:p-5 flex justify-center items-center mb-4 relative">
+              ${book.badge ? `<span class="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-brand-black text-brand-gold text-[10px] font-extrabold uppercase tracking-wider">${escapeHTML(book.badge)}</span>` : ''}
+              ${discountPct > 0 ? `<span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full bg-brand-green text-white text-[10px] font-extrabold">-${discountPct}%</span>` : ''}
+              <div class="w-32 sm:w-36 mobile-book-size">
+                ${renderBookCoverVisual(book)}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-[11px] font-bold mb-1">
+              <span style="color:${cat?.color || '#C9A227'}">${escapeHTML(cat?.name || 'Ebook')}</span>
+              <span class="text-gray-300">•</span>
+              <span class="text-brand-muted">${escapeHTML(book.language)}</span>
+            </div>
+
+            <h3 onclick="navigate('book-details', { bookId: '${book.id}' })" class="cursor-pointer font-heading font-extrabold text-base text-brand-black group-hover:text-brand-goldDark transition line-clamp-2">
+              ${escapeHTML(book.title)}
+            </h3>
+            <p class="text-xs text-brand-muted mt-1 line-clamp-2">${escapeHTML(book.shortDesc)}</p>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-gray-100 space-y-2.5">
+            <div class="flex items-baseline justify-between">
+              <div class="flex items-baseline gap-2">
+                <span class="font-heading font-extrabold text-lg text-brand-black">${formatCurrency(book.salePrice)}</span>
+                ${book.originalPrice > book.salePrice ? `<span class="text-xs text-gray-400 line-through">${formatCurrency(book.originalPrice)}</span>` : ''}
+              </div>
+              <span class="text-[11px] text-gray-500">${book.pages} pages</span>
+            </div>
+
+            ${owned ? `
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="navigate('full-reader', { bookId: '${book.id}' })" class="px-3 py-2 rounded-xl bg-brand-green text-white text-xs font-extrabold">Read Now</button>
+                <button onclick="downloadBookPDF('${book.id}')" class="px-3 py-2 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">PDF ↓</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="navigate('sample-reader', { bookId: '${book.id}' })" class="px-3 py-2 rounded-xl border border-gray-200 hover:border-brand-black text-xs font-bold text-brand-black transition">Free Demo</button>
+                <button onclick="buyNow('${book.id}')" class="px-3 py-2 rounded-xl bg-brand-black hover:bg-brand-gold text-brand-gold hover:text-brand-black text-xs font-extrabold transition">Buy Now</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function generateQrCodeSvg(upiUri) {
+      let seed = 0;
+      for (let i = 0; i < upiUri.length; i++) seed = (seed * 31 + upiUri.charCodeAt(i)) >>> 0;
+      const size = 21;
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inFinder =
+            (r < 7 && c < 7) ||
+            (r < 7 && c >= size - 7) ||
+            (r >= size - 7 && c < 7);
+          let fill = false;
+          if (inFinder) {
+            const lr = r >= size - 7 ? r - (size - 7) : r;
+            const lc = c >= size - 7 ? c - (size - 7) : c;
+            fill = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            fill = ((seed >>> 16) & 1) === 1;
+          }
+          if (fill) {
+            cells += `<rect x="${c * 10 + 10}" y="${r * 10 + 10}" width="10" height="10" fill="#111111" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 230 230" class="w-48 h-48 mx-auto rounded-xl bg-white p-2 border border-gray-200">${cells}</svg>`;
+    }
+
+    function renderViewportSwitcherBar() {
+      return `
+        <div class="sticky top-0 z-50 bg-brand-black text-white border-b border-white/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-brand-gold animate-pulse"></span>
+            <span class="font-bold text-brand-gold hidden sm:inline">MILLIONAIRE MIND</span>
+            <span class="text-gray-400 truncate max-w-[220px] sm:max-w-md">${escapeHTML(DB.cms.announcementBar)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl">
+            <button onclick="setViewportMode('website')" class="px-2.5 py-1 rounded-lg font-bold transition ${STATE.viewportMode === 'website' ? 'bg-brand-gold text-brand-black' : 'text-gray-300 hover:text-white'}">
+              Website View
+            </button>
+            <button onclick="setViewportMode('mobile')" class="px-2.5 py-1 rounded-lg font-bold transition ${STATE.viewportMode === 'mobile' ? 'bg-brand-gold text-brand-black' : 'text-gray-300 hover:text-white'}">
+              Mobile View
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPublicNavbar() {
+      const cust = getCurrentCustomer();
+      return `
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div onclick="navigate('home')" class="cursor-pointer flex items-center gap-2.5 shrink-0">
+              <div class="w-9 h-9 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold text-sm flex items-center justify-center border border-brand-gold/40">MM</div>
+              <div>
+                <div class="font-heading font-extrabold text-sm sm:text-base tracking-tight text-brand-black leading-none">${escapeHTML(DB.settings.brandName)}</div>
+                <div class="text-[9px] font-bold tracking-widest text-brand-goldDark uppercase mt-0.5">DIGITAL BOOKSTORE</div>
+              </div>
+            </div>
+
+            <nav class="desktop-only-nav hidden md:flex items-center gap-5 text-xs font-bold text-gray-700">
+              <button onclick="navigate('home')" class="hover:text-brand-goldDark ${STATE.route === 'home' ? 'text-brand-goldDark' : ''}">Home</button>
+              <button onclick="navigate('all-books', { filterCategory: 'all', filterLanguage: 'all' })" class="hover:text-brand-goldDark ${STATE.route === 'all-books' ? 'text-brand-goldDark' : ''}">All Books</button>
+              <button onclick="navigate('all-books', { language: 'Tamil' })" class="hover:text-brand-goldDark">Tamil Books</button>
+              <button onclick="navigate('all-books', { language: 'English' })" class="hover:text-brand-goldDark">English Books</button>
+              <button onclick="navigate('tools')" class="hover:text-brand-goldDark ${STATE.route === 'tools' ? 'text-brand-goldDark' : ''}">Wealth Tools</button>
+              <button onclick="navigate('about')" class="hover:text-brand-goldDark ${STATE.route === 'about' ? 'text-brand-goldDark' : ''}">About</button>
+            </nav>
+
+            <div class="flex items-center gap-2">
+              <button onclick="navigate('library')" class="px-3 py-2 rounded-xl bg-brand-lightGold text-brand-goldDark text-xs font-extrabold hover:bg-brand-gold hover:text-brand-black transition">
+                My Library
+              </button>
+
+              ${cust ? `
+                <button onclick="navigate('library')" class="desktop-only-nav hidden sm:inline-flex px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-brand-black">
+                  ${escapeHTML(cust.name.split(' ')[0])}
+                </button>
+              ` : `
+                <button onclick="navigate('login')" class="desktop-only-nav hidden sm:inline-flex px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-brand-black hover:border-brand-black">
+                  Sign In
+                </button>
+              `}
+
+              <button onclick="navigate('cart')" class="relative px-3 py-2 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">
+                Cart (${STATE.cart.length})
+              </button>
+
+              <button onclick="STATE.mobileMenuOpen = !STATE.mobileMenuOpen; renderApp()" class="mobile-only-nav md:hidden p-2 rounded-xl border border-gray-200 text-brand-black" aria-label="Menu">
+                ☰
+              </button>
+            </div>
+          </div>
+
+          ${STATE.mobileMenuOpen ? `
+            <div class="border-t border-gray-200 bg-white px-4 py-4 space-y-2 text-xs font-bold">
+              <button onclick="navigate('home')" class="block w-full text-left py-2 px-3 rounded-xl hover:bg-brand-grey">Home</button>
+              <button onclick="navigate('all-books', { language: 'all', category: 'all' })" class="block w-full text-left py-2 px-3 rounded-xl hover:bg-brand-grey">All Books</button>
+              <button onclick="navigate('all-books', { language: 'Tamil' })" class="block w-full text-left py-2 px-3 rounded-xl hover:bg-brand-grey">Tamil Books</button>
+              <button onclick="navigate('all-books', { language: 'English' })" class="block w-full text-left py-2 px-3 rounded-xl hover:bg-brand-grey">English Books</button>
+              <button onclick="navigate('tools')" class="block w-full text-left py-2 px-3 rounded-xl hover:bg-brand-grey">Wealth Calculators & Tools</button>
+              <button onclick="navigate('about')" class="block w-full text-left py-2 px-3 rounded-xl hover:bg-brand-grey">About & Author</button>
+              <button onclick="navigate('contact')" class="block w-full text-left py-2 px-3 rounded-xl hover:bg-brand-grey">Direct Message / Book Request</button>
+              <div class="pt-2 border-t border-gray-100 flex gap-2">
+                ${cust
+                  ? `<button onclick="customerLogout()" class="w-full py-2.5 rounded-xl bg-red-50 text-red-600 font-extrabold">Sign Out (${escapeHTML(cust.name)})</button>`
+                  : `<button onclick="navigate('login')" class="w-1/2 py-2.5 rounded-xl border border-gray-200">Sign In</button>
+                     <button onclick="navigate('register')" class="w-1/2 py-2.5 rounded-xl bg-brand-black text-brand-gold">Register</button>`
+                }
+              </div>
+            </div>
+          ` : ''}
+        </header>
+      `;
+    }
+
+    function renderPublicFooter() {
+      return `
+        <footer class="bg-brand-black text-white mt-16 border-t border-white/10">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="space-y-3">
+              <div class="font-heading font-extrabold text-lg text-brand-gold">${escapeHTML(DB.settings.brandName)}</div>
+              <p class="text-xs text-gray-400 leading-relaxed">${escapeHTML(DB.settings.tagline)} — Practical digital ebooks on personal finance, business, and mindset by ${escapeHTML(DB.cms.author.name)}.</p>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="font-heading font-extrabold text-brand-gold uppercase tracking-wider">Storefront</div>
+              <div><button onclick="navigate('home')" class="text-gray-300 hover:text-brand-gold">Home Page</button></div>
+              <div><button onclick="navigate('all-books')" class="text-gray-300 hover:text-brand-gold">All Ebooks</button></div>
+              <div><button onclick="navigate('tools')" class="text-gray-300 hover:text-brand-gold">Wealth Tools</button></div>
+              <div><button onclick="navigate('library')" class="text-gray-300 hover:text-brand-gold">My Library</button></div>
+              <div><button onclick="navigate('contact')" class="text-gray-300 hover:text-brand-gold">Direct Message & Support</button></div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="font-heading font-extrabold text-brand-gold uppercase tracking-wider">Policies</div>
+              <div><button onclick="navigate('policy-privacy')" class="text-gray-300 hover:text-brand-gold">Privacy Policy</button></div>
+              <div><button onclick="navigate('policy-terms')" class="text-gray-300 hover:text-brand-gold">Terms & Conditions</button></div>
+              <div><button onclick="navigate('policy-refund')" class="text-gray-300 hover:text-brand-gold">Refund Policy</button></div>
+              <div><button onclick="navigate('policy-delivery')" class="text-gray-300 hover:text-brand-gold">Digital Delivery Policy</button></div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div class="font-heading font-extrabold text-brand-gold uppercase tracking-wider">Quick Navigation</div>
+              <p class="text-gray-400">Support: ${escapeHTML(DB.settings.supportEmail)}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="navigate('home')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">↑ Home Page</button>
+                <button onclick="navigate('admin')" class="px-3.5 py-2 rounded-xl bg-brand-gold text-brand-black font-extrabold hover:opacity-90">
+                  Admin Control Panel
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="border-t border-white/10 py-4 px-4 text-center text-[11px] text-gray-500">
+            © ${new Date().getFullYear()} ${escapeHTML(DB.settings.brandName)}. All Rights Reserved.
+          </div>
+        </footer>
+      `;
+    }
+
+    // =========================================================================
+    // 11. PUBLIC STOREFRONT PAGES
+    // =========================================================================
+    function renderHomePage() {
+      const featuredBooks = DB.books.slice(0, 4);
+      const activeTools = (DB.customTools || []).filter(t => t.active);
+
+      return `
+        <section class="bg-brand-black text-white relative overflow-hidden">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <span class="inline-block px-3 py-1 rounded-full bg-brand-gold/15 border border-brand-gold/40 text-brand-gold text-[10px] font-extrabold uppercase tracking-widest">
+                ${escapeHTML(DB.cms.heroBadge)}
+              </span>
+              <h1 class="hero-title-text font-heading font-extrabold text-3xl sm:text-5xl leading-tight tracking-tight">
+                ${escapeHTML(DB.cms.heroHeadline)}
+              </h1>
+              <p class="text-xs sm:text-base text-gray-300 leading-relaxed max-w-2xl">
+                ${escapeHTML(DB.cms.heroSubheadline)}
+              </p>
+              <div class="flex flex-wrap gap-3 pt-2 mobile-stack">
+                <button onclick="navigate('all-books')" class="mobile-full-btn px-6 py-3.5 rounded-2xl bg-brand-gold text-brand-black font-heading font-extrabold text-xs sm:text-sm shadow-gold hover:opacity-95 transition">
+                  EXPLORE BOOKS →
+                </button>
+                <button onclick="navigate('sample-reader', { bookId: '${DB.books[0]?.id || ''}' })" class="mobile-full-btn px-6 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white font-heading font-extrabold text-xs sm:text-sm hover:bg-white/20 transition">
+                  READ FREE SAMPLE
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs">
+                <div><div class="font-heading font-extrabold text-brand-gold text-base sm:text-lg">Instant PDF</div><div class="text-gray-400 text-[11px]">After Verification</div></div>
+                <div><div class="font-heading font-extrabold text-brand-gold text-base sm:text-lg">Tamil & English</div><div class="text-gray-400 text-[11px]">Bilingual Editions</div></div>
+                <div><div class="font-heading font-extrabold text-brand-gold text-base sm:text-lg">Lifetime Access</div><div class="text-gray-400 text-[11px]">My Digital Library</div></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex justify-center gap-4">
+              ${DB.books.slice(0, 2).map(b => `
+                <div onclick="navigate('book-details', { bookId: '${b.id}' })" class="cursor-pointer group w-36 sm:w-44 mobile-book-size">
+                  ${renderBookCoverVisual(b)}
+                  <div class="mt-2.5 text-center">
+                    <div class="text-[11px] font-bold text-white line-clamp-1">${escapeHTML(b.title)}</div>
+                    <div class="text-xs font-extrabold text-brand-gold">${formatCurrency(b.salePrice)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-brand-black">Explore Wealth Pillars</h2>
+              <p class="text-xs text-brand-muted">Curated categories for practical financial and personal mastery.</p>
+            </div>
+            <button onclick="navigate('all-books')" class="text-xs font-extrabold text-brand-goldDark hover:underline">View All →</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${DB.categories.map(cat => `
+              <div onclick="navigate('all-books', { category: '${cat.id}' })" class="cursor-pointer rounded-2xl border border-gray-200 hover:border-brand-gold bg-white p-5 shadow-luxury transition">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-heading font-extrabold text-sm mb-3" style="background:${cat.color}">
+                  ${escapeHTML(cat.name.charAt(0))}
+                </div>
+                <h3 class="font-heading font-extrabold text-sm text-brand-black">${escapeHTML(cat.name)}</h3>
+                <p class="text-xs text-brand-muted mt-1 line-clamp-2">${escapeHTML(cat.desc)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-brand-goldDark">CURATED EDITIONS</span>
+              <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-brand-black">Bestselling & Featured Ebooks</h2>
+            </div>
+            <button onclick="addAllBooksToCart()" class="px-4 py-2 rounded-xl bg-brand-lightGold border border-brand-gold text-brand-goldDark text-xs font-extrabold hover:bg-brand-gold hover:text-brand-black transition">
+              Bundle All Books (20% Off)
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${featuredBooks.map(renderBookCard).join('')}
+          </div>
+        </section>
+
+        ${activeTools.length ? `
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="rounded-3xl bg-brand-black text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mobile-stack">
+              <div class="space-y-1.5 max-w-xl">
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-gold text-brand-black text-[10px] font-extrabold uppercase">FREE INTERACTIVE TOOLS</span>
+                <h2 class="font-heading font-extrabold text-lg sm:text-2xl">Practical Wealth Calculators & Planners</h2>
+                <p class="text-xs text-gray-300">Plan your monthly compounding growth and 50/30/20 budget allocation directly inside Millionaire Mind.</p>
+              </div>
+              <button onclick="navigate('tools')" class="mobile-full-btn shrink-0 px-6 py-3 rounded-2xl bg-brand-gold text-brand-black font-heading font-extrabold text-xs">
+                Open Wealth Tools →
+              </button>
+            </div>
+          </section>
+        ` : ''}
+
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+          <div class="rounded-3xl bg-brand-lightGold/50 border border-brand-gold/25 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+            <div class="w-20 h-20 rounded-2xl bg-brand-black text-brand-gold font-heading font-extrabold text-2xl flex items-center justify-center shrink-0">MT</div>
+            <div class="space-y-1.5 text-center sm:text-left">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-brand-goldDark">Author • ${escapeHTML(DB.cms.author.name)}</div>
+              <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${escapeHTML(DB.cms.author.bio)}</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 shadow-luxury">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-5 space-y-2">
+                <span class="px-2.5 py-1 rounded-full bg-brand-black text-brand-gold text-[10px] font-extrabold uppercase tracking-wider">DIRECT TO OWNER</span>
+                <h2 class="font-heading font-extrabold text-xl sm:text-2xl text-brand-black">Tell Us What Book or Topic You Need</h2>
+                <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">Have a comment, question, or a specific Tamil/English ebook topic you want M. Tamilarasan to write next? Send a direct message straight to the Admin inbox.</p>
+              </div>
+              <form onsubmit="event.preventDefault(); submitViewerNeedMessage(this)" class="lg:col-span-7 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input name="name" required placeholder="Your Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm" />
+                  <input type="email" name="email" placeholder="Your Email (for reply)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <select name="topic" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-bold bg-white">
+                    <option value="Book Topic Request">Request a New Ebook Topic</option>
+                    <option value="Reader Comment / Feedback">Reader Comment / Feedback</option>
+                    <option value="Payment / Download Help">Payment / Download Help</option>
+                    <option value="Direct Message to Author">Direct Message to Author</option>
+                  </select>
+                  <input name="country" value="${escapeHTML(detectVisitorGeo().country)}" placeholder="Your Country" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm" />
+                </div>
+                <textarea name="message" required rows="2" placeholder="Write your comment, book need, or direct message..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm"></textarea>
+                <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold text-xs hover:bg-brand-gold hover:text-brand-black transition">
+                  Send Direct Message to Owner →
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAllBooksPage() {
+      let filtered = [...DB.books];
+      if (STATE.searchQuery) {
+        const q = STATE.searchQuery.toLowerCase();
+        filtered = filtered.filter(b =>
+          b.title.toLowerCase().includes(q) ||
+          b.author.toLowerCase().includes(q) ||
+          b.shortDesc.toLowerCase().includes(q)
+        );
+      }
+      if (STATE.filterCategory !== 'all') {
+        filtered = filtered.filter(b => b.categoryId === STATE.filterCategory);
+      }
+      if (STATE.filterLanguage !== 'all') {
+        filtered = filtered.filter(b => b.language === STATE.filterLanguage);
+      }
+      if (STATE.sortBy === 'price-low') filtered.sort((a, b) => a.salePrice - b.salePrice);
+      if (STATE.sortBy === 'price-high') filtered.sort((a, b) => b.salePrice - a.salePrice);
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-brand-black">Digital Ebook Store</h1>
+              <p class="text-xs text-brand-muted mt-1">Preview free sample pages before purchasing. Instant PDF unlock after payment verification.</p>
+            </div>
+            <div class="text-xs font-bold text-brand-muted">${filtered.length} book${filtered.length === 1 ? '' : 's'} available</div>
+          </div>
+
+          <div class="rounded-2xl bg-brand-grey p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input
+              type="text"
+              value="${escapeHTML(STATE.searchQuery)}"
+              oninput="STATE.searchQuery = this.value; renderApp()"
+              placeholder="Search title, author, keyword..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs"
+            />
+            <select onchange="STATE.filterCategory = this.value; renderApp()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold">
+              <option value="all" ${STATE.filterCategory === 'all' ? 'selected' : ''}>All Categories</option>
+              ${DB.categories.map(c => `<option value="${c.id}" ${STATE.filterCategory === c.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
+            </select>
+            <select onchange="STATE.filterLanguage = this.value; renderApp()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold">
+              <option value="all" ${STATE.filterLanguage === 'all' ? 'selected' : ''}>All Languages</option>
+              <option value="English" ${STATE.filterLanguage === 'English' ? 'selected' : ''}>English</option>
+              <option value="Tamil" ${STATE.filterLanguage === 'Tamil' ? 'selected' : ''}>Tamil</option>
+            </select>
+            <select onchange="STATE.sortBy = this.value; renderApp()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold">
+              <option value="featured" ${STATE.sortBy === 'featured' ? 'selected' : ''}>Sort: Featured</option>
+              <option value="price-low" ${STATE.sortBy === 'price-low' ? 'selected' : ''}>Price: Low to High</option>
+              <option value="price-high" ${STATE.sortBy === 'price-high' ? 'selected' : ''}>Price: High to Low</option>
+            </select>
+          </div>
+
+          ${filtered.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              ${filtered.map(renderBookCard).join('')}
+            </div>
+          ` : `
+            <div class="rounded-2xl border border-dashed border-gray-300 p-12 text-center space-y-3">
+              <p class="text-sm font-bold text-gray-700">No books matched your filters.</p>
+              <button onclick="STATE.searchQuery=''; STATE.filterCategory='all'; STATE.filterLanguage='all'; renderApp()" class="px-4 py-2 rounded-xl bg-brand-black text-brand-gold text-xs font-bold">Reset Filters</button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderBookDetailsPage() {
+      const book = DB.books.find(b => b.id === STATE.selectedBookId) || DB.books[0];
+      if (!book) return `<div class="p-12 text-center">Book not found.</div>`;
+      const owned = customerHasPurchasedBook(book.id);
+
+      return `
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+          <button onclick="navigate('all-books')" class="text-xs font-bold text-brand-muted hover:text-brand-black">← Back to All Books</button>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-4 flex justify-center bg-brand-grey rounded-3xl p-8">
+              <div class="w-48 sm:w-56 mobile-book-size">
+                ${renderBookCoverVisual(book)}
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-brand-lightGold text-brand-goldDark text-xs font-extrabold">${escapeHTML(book.language)}</span>
+                <span class="px-3 py-1 rounded-full bg-brand-grey text-gray-700 text-xs font-bold">${book.pages} Pages • ${escapeHTML(book.format)}</span>
+              </div>
+
+              <h1 class="font-heading font-extrabold text-2xl sm:text-4xl text-brand-black leading-tight">${escapeHTML(book.title)}</h1>
+              <p class="text-sm sm:text-base text-gray-600">${escapeHTML(book.subtitle)}</p>
+              <div class="text-xs font-bold text-brand-muted">By <span class="text-brand-black">${escapeHTML(book.author)}</span></div>
+
+              <div class="p-5 rounded-2xl bg-brand-grey/80 border border-gray-200 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div class="text-xs text-gray-500">Digital Edition Price</div>
+                  <div class="flex items-baseline gap-2.5 mt-0.5">
+                    <span class="font-heading font-extrabold text-3xl text-brand-black">${formatCurrency(book.salePrice)}</span>
+                    ${book.originalPrice > book.salePrice ? `<span class="text-sm text-gray-400 line-through">${formatCurrency(book.originalPrice)}</span>` : ''}
+                  </div>
+                </div>
+
+                ${owned ? `
+                  <div class="flex flex-wrap gap-2.5">
+                    <button onclick="navigate('full-reader', { bookId: '${book.id}' })" class="px-5 py-3 rounded-xl bg-brand-green text-white text-xs font-extrabold">Read Online</button>
+                    <button onclick="downloadBookPDF('${book.id}')" class="px-5 py-3 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Download PDF ↓</button>
+                  </div>
+                ` : `
+                  <div class="flex flex-wrap gap-2.5">
+                    <button onclick="navigate('sample-reader', { bookId: '${book.id}' })" class="px-4 py-3 rounded-xl border border-gray-300 bg-white text-xs font-extrabold hover:border-brand-black">Read Free Sample</button>
+                    <button onclick="addToCart('${book.id}')" class="px-4 py-3 rounded-xl bg-brand-lightGold text-brand-goldDark text-xs font-extrabold">Add to Cart</button>
+                    <button onclick="buyNow('${book.id}')" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold shadow-gold">Buy Now →</button>
+                  </div>
+                `}
+              </div>
+
+              <div class="space-y-3 pt-2">
+                <h2 class="font-heading font-extrabold text-lg">What You Will Learn</h2>
+                <ul class="space-y-2">
+                  ${(book.learnings || []).map(item => `
+                    <li class="flex items-start gap-2 text-xs sm:text-sm text-gray-700">
+                      <span class="text-brand-green font-extrabold">✓</span>
+                      <span>${escapeHTML(item)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <div class="space-y-3 pt-2">
+                <h2 class="font-heading font-extrabold text-lg">Table of Contents</h2>
+                <div class="rounded-2xl border border-gray-200 divide-y divide-gray-100">
+                  ${(book.toc || []).map(ch => `<div class="px-4 py-3 text-xs sm:text-sm font-semibold text-gray-800">${escapeHTML(ch)}</div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSampleReaderPage() {
+      const book = DB.books.find(b => b.id === STATE.selectedBookId) || DB.books[0];
+      if (!book) return '';
+      const samples = book.samplePages || ['Free sample preview.'];
+      const idx = Math.min(STATE.samplePageIdx, samples.length - 1);
+
+      return `
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-lightGold text-brand-goldDark text-[10px] font-extrabold uppercase">FREE DEMO SAMPLE PREVIEW</span>
+              <h1 class="font-heading font-extrabold text-xl sm:text-2xl text-brand-black mt-1">${escapeHTML(book.title)}</h1>
+            </div>
+            <button onclick="buyNow('${book.id}')" class="px-5 py-2.5 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">
+              Unlock Full PDF (${formatCurrency(book.salePrice)}) →
+            </button>
+          </div>
+
+          <div class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-10 shadow-luxury sample-watermark min-h-[340px] flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[11px] text-brand-muted border-b border-gray-100 pb-3">
+              <span>MILLIONAIRE MIND • SAMPLE EDITION</span>
+              <span>Sample Page ${idx + 1} of ${samples.length}</span>
+            </div>
+
+            <div class="py-8 text-sm sm:text-base leading-relaxed text-gray-800 whitespace-pre-line">
+              ${escapeHTML(samples[idx])}
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
+              <button ${idx <= 0 ? 'disabled' : ''} onclick="STATE.samplePageIdx = Math.max(0, STATE.samplePageIdx - 1); renderApp()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold disabled:opacity-40">← Previous</button>
+              <span class="text-xs font-bold text-brand-goldDark">End of Free Preview — Purchase for Full PDF</span>
+              <button ${idx >= samples.length - 1 ? 'disabled' : ''} onclick="STATE.samplePageIdx = Math.min(${samples.length - 1}, STATE.samplePageIdx + 1); renderApp()" class="px-4 py-2 rounded-xl bg-brand-black text-brand-gold text-xs font-bold disabled:opacity-40">Next →</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderFullReaderPage() {
+      const book = DB.books.find(b => b.id === STATE.selectedBookId) || DB.books[0];
+      if (!book) return '';
+      if (!customerHasPurchasedBook(book.id) && !STATE.adminAuthed) {
+        return `
+          <div class="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
+            <h2 class="font-heading font-extrabold text-2xl">Purchase Required</h2>
+            <p class="text-xs text-brand-muted">Full ebook chapters and PDF downloads unlock automatically after verified payment.</p>
+            <button onclick="buyNow('${book.id}')" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Buy Now (${formatCurrency(book.salePrice)})</button>
+          </div>
+        `;
+      }
+      const chapters = book.fullChapters || ['Licensed chapter content.'];
+      const idx = Math.min(STATE.readerPageIdx, chapters.length - 1);
+
+      return `
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-green-50 text-brand-green text-[10px] font-extrabold uppercase">VERIFIED LICENSED EDITION</span>
+              <h1 class="font-heading font-extrabold text-xl sm:text-2xl text-brand-black mt-1">${escapeHTML(book.title)}</h1>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="downloadBookPDF('${book.id}')" class="px-4 py-2.5 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Download PDF ↓</button>
+              <button onclick="navigate('library')" class="px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-bold">My Library</button>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-10 shadow-luxury min-h-[380px] flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[11px] text-gray-500 border-b border-gray-100 pb-3">
+              <span>${escapeHTML(book.author)}</span>
+              <span>Section ${idx + 1} of ${chapters.length}</span>
+            </div>
+
+            <div class="py-8 text-sm sm:text-base leading-relaxed text-gray-900 whitespace-pre-line">
+              ${escapeHTML(chapters[idx])}
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+              <button ${idx <= 0 ? 'disabled' : ''} onclick="STATE.readerPageIdx = Math.max(0, STATE.readerPageIdx - 1); renderApp()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold disabled:opacity-40">← Previous</button>
+              <span class="text-xs font-bold text-brand-green">100% Unlocked</span>
+              <button ${idx >= chapters.length - 1 ? 'disabled' : ''} onclick="STATE.readerPageIdx = Math.min(${chapters.length - 1}, STATE.readerPageIdx + 1); renderApp()" class="px-4 py-2 rounded-xl bg-brand-black text-brand-gold text-xs font-bold disabled:opacity-40">Next →</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCartPage() {
+      const totals = calculateCartTotals();
+      const activeCoupons = DB.coupons.filter(c => c.active);
+
+      return `
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+          <h1 class="font-heading font-extrabold text-2xl sm:text-3xl">Your Ebook Cart</h1>
+
+          ${!totals.books.length ? `
+            <div class="rounded-3xl border border-dashed border-gray-300 p-12 text-center space-y-4">
+              <p class="text-sm font-bold text-gray-700">Your cart is currently empty.</p>
+              <button onclick="navigate('all-books')" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Browse Ebooks →</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-7 space-y-3">
+                ${totals.books.map(b => `
+                  <div class="rounded-2xl border border-gray-200 bg-white p-4 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                      <div class="w-12 shrink-0">${renderBookCoverVisual(b)}</div>
+                      <div>
+                        <div class="font-heading font-extrabold text-sm text-brand-black">${escapeHTML(b.title)}</div>
+                        <div class="text-xs text-brand-muted">${escapeHTML(b.language)} • PDF + Online Reader</div>
+                        <div class="font-extrabold text-sm text-brand-black mt-1">${formatCurrency(b.salePrice)}</div>
+                      </div>
+                    </div>
+                    <button onclick="removeFromCart('${b.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Remove</button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="lg:col-span-5 rounded-3xl border border-gray-200 bg-brand-grey/60 p-6 space-y-4">
+                <h2 class="font-heading font-extrabold text-base">Order Summary</h2>
+
+                <div class="space-y-2">
+                  <div class="flex gap-2">
+                    <input id="cart-coupon-input" value="${escapeHTML(STATE.appliedCoupon)}" placeholder="Enter coupon code" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold uppercase" />
+                    <button onclick="applyCouponCode(document.getElementById('cart-coupon-input').value)" class="px-4 py-2.5 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Apply</button>
+                  </div>
+                  ${activeCoupons.length ? `
+                    <div class="flex flex-wrap gap-1.5">
+                      ${activeCoupons.map(c => `
+                        <button onclick="applyCouponCode('${escapeHTML(c.code)}')" class="px-2.5 py-1 rounded-lg bg-brand-lightGold border border-brand-gold/40 text-[11px] font-bold text-brand-goldDark">
+                          ${escapeHTML(c.code)} (${c.type === 'percent' ? c.value + '%' : formatCurrency(c.value)} OFF)
+                        </button>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="border-t border-gray-200 pt-3 space-y-2 text-xs">
+                  <div class="flex justify-between"><span class="text-gray-600">Subtotal</span><span class="font-bold">${formatCurrency(totals.subtotal)}</span></div>
+                  ${totals.discount > 0 ? `<div class="flex justify-between text-brand-green font-bold"><span>Discount (${escapeHTML(totals.couponCode)})</span><span>-${formatCurrency(totals.discount)}</span></div>` : ''}
+                  <div class="flex justify-between text-base font-heading font-extrabold text-brand-black pt-2 border-t border-gray-200">
+                    <span>Total Payable</span>
+                    <span>${formatCurrency(totals.total)}</span>
+                  </div>
+                </div>
+
+                <button onclick="navigate('checkout')" class="w-full py-3.5 rounded-2xl bg-brand-black text-brand-gold font-heading font-extrabold text-xs shadow-gold">
+                  Proceed to Checkout →
+                </button>
+              </div>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderCheckoutPage() {
+      const totals = calculateCartTotals();
+      const cust = getCurrentCustomer();
+      if (!totals.books.length) return renderCartPage();
+
+      return `
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+          <h1 class="font-heading font-extrabold text-2xl sm:text-3xl">Secure Digital Checkout</h1>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="event.preventDefault(); startCheckoutOrder(this)" class="lg:col-span-7 rounded-3xl border border-gray-200 bg-white p-6 space-y-4">
+              <h2 class="font-heading font-extrabold text-base">Reader Delivery Details</h2>
+              <div>
+                <label class="block text-xs font-bold mb-1">Full Name *</label>
+                <input name="name" required value="${escapeHTML(cust?.name || '')}" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Email Address (for Ebook Delivery) *</label>
+                <input type="email" name="email" required value="${escapeHTML(cust?.email || '')}" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">WhatsApp / Phone Number *</label>
+                <input name="phone" required value="${escapeHTML(cust?.phone || '')}" placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-black text-brand-gold font-heading font-extrabold text-xs shadow-gold">
+                Continue to UPI / QR Payment (${formatCurrency(totals.total)}) →
+              </button>
+            </form>
+
+            <div class="lg:col-span-5 rounded-3xl bg-brand-grey p-6 space-y-3 h-fit">
+              <h3 class="font-heading font-extrabold text-sm">Items (${totals.books.length})</h3>
+              ${totals.books.map(b => `
+                <div class="flex justify-between text-xs">
+                  <span class="truncate pr-2">${escapeHTML(b.title)}</span>
+                  <span class="font-bold shrink-0">${formatCurrency(b.salePrice)}</span>
+                </div>
+              `).join('')}
+              <div class="border-t border-gray-200 pt-3 flex justify-between font-heading font-extrabold text-base">
+                <span>Amount to Pay</span>
+                <span>${formatCurrency(totals.total)}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderQrPaymentPage() {
+      const ord = DB.orders.find(o => o.id === STATE.activeOrderId) || DB.orders[0];
+      if (!ord) return `<div class="p-12 text-center">No active order found.</div>`;
+
+      const upiUri = `upi://pay?pa=${encodeURIComponent(DB.settings.upiId)}&pn=${encodeURIComponent(DB.settings.merchantName)}&am=${ord.amount}&cu=INR&tn=${encodeURIComponent(ord.id)}`;
+      const mins = String(Math.floor(Math.max(0, STATE.paymentTimerSec) / 60)).padStart(2, '0');
+      const secs = String(Math.max(0, STATE.paymentTimerSec) % 60).padStart(2, '0');
+
+      return `
+        <section class="max-w-xl mx-auto px-4 py-10">
+          <div class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 shadow-luxury space-y-5 text-center">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-3 py-1 rounded-full bg-brand-lightGold text-brand-goldDark font-extrabold">Order ${escapeHTML(ord.id)}</span>
+              <span class="px-3 py-1 rounded-full bg-brand-black text-brand-gold font-extrabold">Time Left: <span id="qr-countdown-display">${mins}:${secs}</span></span>
+            </div>
+
+            <div>
+              <div class="text-xs text-brand-muted">Scan & Pay via GPay, PhonePe, Paytm or Any UPI App</div>
+              <div class="font-heading font-extrabold text-3xl text-brand-black mt-1">${formatCurrency(ord.amount)}</div>
+            </div>
+
+            <div class="py-2">
+              ${DB.settings.customQrImage && isSafeAssetURL(DB.settings.customQrImage)
+                ? `<img src="${escapeHTML(DB.settings.customQrImage)}" alt="Payment QR" class="w-52 h-52 mx-auto object-contain rounded-2xl border border-gray-200 p-2 bg-white" />`
+                : generateQrCodeSvg(upiUri)
+              }
+            </div>
+
+            <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-brand-grey border border-gray-200 text-xs">
+              <span class="font-mono font-bold truncate">${escapeHTML(DB.settings.upiId)}</span>
+              <button onclick="copyTextToClipboard('${escapeHTML(DB.settings.upiId)}', 'UPI ID Copied')" class="px-3 py-1 rounded-lg bg-brand-black text-brand-gold font-extrabold shrink-0">Copy UPI</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-extrabold">
+              <a href="${upiUri}" class="py-2.5 px-2 rounded-xl border border-gray-200 hover:border-brand-black bg-white">GPay</a>
+              <a href="${upiUri}" class="py-2.5 px-2 rounded-xl border border-gray-200 hover:border-brand-black bg-white">PhonePe</a>
+              <a href="${upiUri}" class="py-2.5 px-2 rounded-xl border border-gray-200 hover:border-brand-black bg-white">Paytm</a>
+              <a href="${upiUri}" class="py-2.5 px-2 rounded-xl bg-brand-lightGold text-brand-goldDark">Any UPI App</a>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 text-left space-y-3">
+              <label class="block text-xs font-extrabold text-brand-black">After Paying, Enter 12-Digit UPI Transaction / UTR Number:</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="utr-ref-input" value="${escapeHTML(ord.utrReference || '')}" placeholder="e.g. 432918475612" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-mono" />
+                <button onclick="submitCustomerUtr('${ord.id}', document.getElementById('utr-ref-input').value)" class="px-5 py-2.5 rounded-xl bg-brand-green text-white text-xs font-extrabold shrink-0">
+                  Submit UTR
+                </button>
+              </div>
+              ${ord.paymentStatus === 'Pending Verification' ? `
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                  <strong>Pending Verification:</strong> UTR <b>${escapeHTML(ord.utrReference)}</b> received. Your PDF ebook unlocks automatically as soon as payment is confirmed in Admin.
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPaymentSuccessPage() {
+      const ord = DB.orders.find(o => o.id === STATE.activeOrderId) || DB.orders.find(o => o.paymentStatus === 'Paid');
+      const books = ord ? ord.bookIds.map(id => DB.books.find(b => b.id === id)).filter(Boolean) : [];
+
+      return `
+        <section class="max-w-2xl mx-auto px-4 py-12 text-center space-y-6">
+          <div class="w-16 h-16 rounded-full bg-green-100 text-brand-green font-extrabold text-2xl flex items-center justify-center mx-auto">✓</div>
+          <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-brand-black">PAYMENT SUCCESSFUL!</h1>
+          <p class="text-xs sm:text-sm text-brand-muted">Thank you for choosing Millionaire Mind. Your books are unlocked and ready in PDF & Online Reader format.</p>
+
+          <div class="rounded-3xl border border-gray-200 bg-white p-6 text-left space-y-3">
+            ${books.map(b => `
+              <div class="flex flex-wrap items-center justify-between gap-3 py-2 border-b last:border-none border-gray-100">
+                <div class="font-heading font-extrabold text-sm">${escapeHTML(b.title)}</div>
+                <div class="flex gap-2">
+                  <button onclick="navigate('full-reader', { bookId: '${b.id}' })" class="px-3.5 py-2 rounded-xl bg-brand-lightGold text-brand-goldDark text-xs font-extrabold">Read Online</button>
+                  <button onclick="downloadBookPDF('${b.id}')" class="px-3.5 py-2 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Download PDF ↓</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <button onclick="navigate('library')" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Open My Library →</button>
+        </section>
+      `;
+    }
+
+    function renderLibraryPage() {
+      const cust = getCurrentCustomer();
+      const ownedBooks = DB.books.filter(b => customerHasPurchasedBook(b.id));
+      const myOrders = cust
+        ? DB.orders.filter(o => o.customerId === cust.id || o.customerEmail.toLowerCase() === cust.email.toLowerCase())
+        : DB.orders;
+
+      return `
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-heading font-extrabold text-2xl sm:text-3xl">My Digital Library</h1>
+              <p class="text-xs text-brand-muted mt-1">${cust ? `Signed in as ${escapeHTML(cust.name)} (${escapeHTML(cust.email)})` : 'Sign in or register to sync your purchased PDFs across sessions.'}</p>
+            </div>
+            ${cust
+              ? `<button onclick="customerLogout()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold">Sign Out</button>`
+              : `<button onclick="navigate('login')" class="px-4 py-2 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Sign In / Register</button>`
+            }
+          </div>
+
+          <div class="space-y-4">
+            <h2 class="font-heading font-extrabold text-lg">Unlocked Books (${ownedBooks.length})</h2>
+            ${ownedBooks.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${ownedBooks.map(b => `
+                  <div class="rounded-2xl border border-gray-200 bg-white p-5 flex gap-4 items-center">
+                    <div class="w-20 shrink-0">${renderBookCoverVisual(b)}</div>
+                    <div class="space-y-2 min-w-0 flex-1">
+                      <div class="font-heading font-extrabold text-sm line-clamp-2">${escapeHTML(b.title)}</div>
+                      <div class="text-[11px] text-brand-green font-bold">✓ Verified License</div>
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="navigate('full-reader', { bookId: '${b.id}' })" class="px-3 py-1.5 rounded-lg bg-brand-lightGold text-brand-goldDark text-xs font-extrabold">Read</button>
+                        <button onclick="downloadBookPDF('${b.id}')" class="px-3 py-1.5 rounded-lg bg-brand-black text-brand-gold text-xs font-extrabold">PDF ↓</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="rounded-2xl border border-dashed border-gray-300 p-8 text-center space-y-3">
+                <p class="text-xs text-brand-muted">No unlocked books yet. Paid orders unlock your PDF downloads automatically.</p>
+                <button onclick="navigate('all-books')" class="px-5 py-2.5 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Explore Books</button>
+              </div>
+            `}
+          </div>
+
+          ${myOrders.length ? `
+            <div class="space-y-3">
+              <h2 class="font-heading font-extrabold text-lg">Order & Payment Status</h2>
+              <div class="rounded-2xl border border-gray-200 bg-white divide-y divide-gray-100">
+                ${myOrders.map(o => `
+                  <div class="p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span class="font-extrabold">${escapeHTML(o.id)}</span> • <span>${escapeHTML(o.bookTitles.join(', '))}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold">${formatCurrency(o.amount)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full font-bold ${o.paymentStatus === 'Paid' ? 'bg-green-50 text-brand-green' : 'bg-amber-50 text-amber-700'}">${escapeHTML(o.paymentStatus)}</span>
+                      ${o.paymentStatus !== 'Paid' ? `<button onclick="STATE.activeOrderId='${o.id}'; navigate('qr-payment')" class="underline font-bold text-brand-goldDark">Complete Payment</button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderToolsPage() {
+      const tools = (DB.customTools || []).filter(t => t.active);
+      setTimeout(() => { updateCompoundCalc(); updateBudgetCalc(); }, 0);
+
+      return `
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-brand-lightGold text-brand-goldDark text-[10px] font-extrabold uppercase">INTERACTIVE WEALTH SUITE</span>
+            <h1 class="font-heading font-extrabold text-2xl sm:text-3xl mt-1">Financial Calculators & Planners</h1>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-luxury space-y-4">
+              <h2 class="font-heading font-extrabold text-lg">Wealth Compounding Calculator</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label class="font-bold text-gray-600">Monthly SIP (₹)</label>
+                  <input id="calc-monthly" type="number" value="5000" oninput="updateCompoundCalc()" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold text-gray-600">Annual Return (%)</label>
+                  <input id="calc-rate" type="number" value="12" oninput="updateCompoundCalc()" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 font-bold" />
+                </div>
+                <div>
+                  <label class="font-bold text-gray-600">Years</label>
+                  <input id="calc-years" type="number" value="15" oninput="updateCompoundCalc()" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 font-bold" />
+                </div>
+              </div>
+              <div id="calc-compound-output"></div>
+            </div>
+
+            <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-luxury space-y-4">
+              <h2 class="font-heading font-extrabold text-lg">50/30/20 Smart Budget Splitter</h2>
+              <div class="text-xs">
+                <label class="font-bold text-gray-600">Monthly Take-Home Income (₹)</label>
+                <input id="calc-income" type="number" value="50000" oninput="updateBudgetCalc()" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-200 font-bold" />
+              </div>
+              <div id="calc-budget-output"></div>
+            </div>
+          </div>
+
+          ${tools.length > 2 ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${tools.slice(2).map(t => `
+                <div class="rounded-2xl border border-gray-200 bg-white p-5">
+                  <div class="text-[10px] font-extrabold text-brand-goldDark uppercase">${escapeHTML(t.category)}</div>
+                  <h3 class="font-heading font-extrabold text-base mt-1">${escapeHTML(t.title)}</h3>
+                  <p class="text-xs text-brand-muted mt-1">${escapeHTML(t.description)}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderPolicyPage(title, content) {
+      return `
+        <section class="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-4">
+          <button onclick="navigate('home')" class="text-xs font-bold text-brand-muted hover:text-brand-black">← Back to Home</button>
+          <div class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-10 shadow-luxury space-y-4">
+            <h1 class="font-heading font-extrabold text-2xl text-brand-black">${escapeHTML(title)}</h1>
+            <div class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line">${escapeHTML(content)}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 12. ADMIN CONTROL ROOM (PASSWORD-ONLY GATE + CLOUD SYNC + 12 MODULES)
+    // =========================================================================
+    function renderAdminLoginGate() {
+      return `
+        <div class="min-h-screen bg-brand-black text-white flex items-center justify-center px-4 py-12">
+          <div class="w-full max-w-md rounded-3xl bg-white text-brand-black p-7 sm:p-9 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-brand-black text-brand-gold font-heading font-extrabold text-lg flex items-center justify-center mx-auto">MM</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-brand-goldDark">RESTRICTED OWNER GATEWAY</div>
+              <h1 class="font-heading font-extrabold text-2xl">Admin Control Room</h1>
+              <p class="text-xs text-brand-muted">Enter your permanent Master Admin Password to access full website controls.</p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); handleAdminUnlock(this)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-extrabold mb-1.5">Master Password</label>
+                <input type="password" name="password" required placeholder="Enter permanent admin password" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:border-brand-black outline-none" />
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold text-xs shadow-gold hover:opacity-95">
+                Unlock Full Admin Panel →
+              </button>
+            </form>
+
+            <div class="text-center pt-2 border-t border-gray-100">
+              <button onclick="navigate('home')" class="text-xs font-bold text-brand-muted hover:text-brand-black">← Return to Millionaire Mind Storefront</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminDashboard() {
+      if (!STATE.adminAuthed) return renderAdminLoginGate();
+
+      const tabs = [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'cloud-sync', label: 'Cloud Sync (Appwrite)' },
+        { id: 'visitor-analytics', label: 'Visitor & Country' },
+        { id: 'viewer-messages', label: `Viewer Needs & DMs (${(DB.contactMessages || []).filter(m => m.status !== 'Resolved').length})` },
+        { id: 'books', label: 'Books (Add/Edit/Del)' },
+        { id: 'categories', label: 'Categories' },
+        { id: 'users', label: 'Registered Users' },
+        { id: 'payment-setup', label: 'Bank / QR / UPI' },
+        { id: 'tools-manager', label: 'Website Tools' },
+        { id: 'orders', label: 'Orders & Verify' },
+        { id: 'coupons', label: 'Coupons' },
+        { id: 'cms', label: 'Homepage & Policies' },
+        { id: 'audit', label: 'Audit Logs' }
+      ];
+
+      return `
+        <div class="min-h-screen bg-brand-grey flex flex-col lg:flex-row">
+          <aside class="w-full lg:w-64 bg-brand-black text-white p-4 lg:min-h-screen flex flex-col justify-between shrink-0">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between px-2 py-1">
+                <div>
+                  <div class="font-heading font-extrabold text-sm text-brand-gold">MILLIONAIRE MIND</div>
+                  <div class="text-[10px] text-gray-400">OWNER CONTROL PANEL</div>
+                </div>
+                <button onclick="navigate('home')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Store →</button>
+              </div>
+
+              <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+                ${tabs.map(t => `
+                  <button onclick="STATE.adminTab='${t.id}'; renderApp()" class="whitespace-nowrap text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${STATE.adminTab === t.id ? 'bg-brand-gold text-brand-black font-extrabold' : 'text-gray-300 hover:bg-white/10'}">
+                    ${escapeHTML(t.label)}
+                  </button>
+                `).join('')}
+              </nav>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 mt-4">
+              <button onclick="adminLogout()" class="w-full py-2.5 rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500 hover:text-white text-xs font-extrabold transition">
+                Lock & Logout Admin
+              </button>
+            </div>
+          </aside>
+
+          <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h1 class="font-heading font-extrabold text-xl sm:text-2xl text-brand-black capitalize">
+                ${escapeHTML(STATE.adminTab.replace('-', ' '))}
+              </h1>
+              <span class="px-3 py-1 rounded-full ${APPWRITE_CFG.projectId && APPWRITE_CFG.collectionId ? 'bg-green-100 text-brand-green' : 'bg-amber-100 text-amber-800'} text-[11px] font-extrabold">
+                ● ${escapeHTML(appwriteSyncStatus)}
+              </span>
+            </div>
+
+            ${renderAdminTabBody()}
+          </main>
+        </div>
+      `;
+    }
+
+    function renderAdminTabBody() {
+      const paidOrders = DB.orders.filter(o => o.paymentStatus === 'Paid');
+      const revenue = paidOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const uniqueVisitors = new Set((DB.analyticsEvents || []).map(e => e.sessionId)).size;
+
+      if (STATE.adminTab === 'dashboard') {
+        const unreadMsgs = (DB.contactMessages || []).filter(m => m.status !== 'Resolved').length;
+        const pendingOrders = DB.orders.filter(o => o.paymentStatus !== 'Paid').length;
+        return `
+          <div class="space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-2xl bg-white border border-brand-gold p-5">
+                <div class="text-xs text-gray-500">Verified Revenue</div>
+                <div class="font-heading font-extrabold text-2xl mt-1">${formatCurrency(revenue)}</div>
+              </div>
+              <div onclick="STATE.adminTab='orders'; renderApp()" class="cursor-pointer rounded-2xl bg-white border border-gray-200 hover:border-brand-gold p-5">
+                <div class="text-xs text-gray-500">Orders (${pendingOrders} Pending)</div>
+                <div class="font-heading font-extrabold text-2xl mt-1">${DB.orders.length}</div>
+                <div class="text-[11px] text-brand-goldDark font-bold mt-1">Manage Orders →</div>
+              </div>
+              <div onclick="STATE.adminTab='visitor-analytics'; renderApp()" class="cursor-pointer rounded-2xl bg-white border border-gray-200 hover:border-brand-gold p-5">
+                <div class="text-xs text-gray-500">Unique Visitors</div>
+                <div class="font-heading font-extrabold text-2xl mt-1">${uniqueVisitors}</div>
+                <div class="text-[11px] text-brand-goldDark font-bold mt-1">View Countries →</div>
+              </div>
+              <div onclick="STATE.adminTab='viewer-messages'; renderApp()" class="cursor-pointer rounded-2xl bg-white border border-gray-200 hover:border-brand-gold p-5">
+                <div class="text-xs text-gray-500">Viewer Needs & DMs</div>
+                <div class="font-heading font-extrabold text-2xl mt-1">${unreadMsgs}</div>
+                <div class="text-[11px] text-brand-goldDark font-bold mt-1">Open Inbox →</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white border border-gray-200 p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="font-heading font-extrabold text-base">Quick Owner Actions</h2>
+                <p class="text-xs text-brand-muted">Connect Appwrite Cloud for live multi-device updates, add ebooks, or verify payments.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs font-extrabold">
+                <button onclick="STATE.adminTab='cloud-sync'; renderApp()" class="px-4 py-2.5 rounded-xl bg-brand-green text-white">⚡ Connect Appwrite Cloud</button>
+                <button onclick="STATE.adminTab='books'; startEditBook(null)" class="px-4 py-2.5 rounded-xl bg-brand-black text-brand-gold">+ Add New Book</button>
+                <button onclick="STATE.adminTab='payment-setup'; renderApp()" class="px-4 py-2.5 rounded-xl bg-brand-lightGold text-brand-goldDark">Edit QR / UPI / Bank</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'cloud-sync') {
+        return `
+          <div class="space-y-6">
+            <form onsubmit="event.preventDefault(); saveAppwriteSettings(this)" class="rounded-2xl bg-white border border-gray-200 p-6 space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-heading font-extrabold text-base">Appwrite Cloud Live Database & PDF Storage</h2>
+                  <p class="text-brand-muted mt-0.5">Project ID & Database ID are pre-filled. Paste your Collection ID once created in Appwrite.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-brand-lightGold text-brand-goldDark font-extrabold">${escapeHTML(appwriteSyncStatus)}</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">Appwrite API Endpoint *</label>
+                  <input name="endpoint" required value="${escapeHTML(APPWRITE_CFG.endpoint)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Project ID *</label>
+                  <input name="projectId" required value="${escapeHTML(APPWRITE_CFG.projectId)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Database ID *</label>
+                  <input name="databaseId" required value="${escapeHTML(APPWRITE_CFG.databaseId)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Collection ID *</label>
+                  <input name="collectionId" required value="${escapeHTML(APPWRITE_CFG.collectionId)}" placeholder="Paste Collection ID from Appwrite" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Document ID</label>
+                  <input name="documentId" value="${escapeHTML(APPWRITE_CFG.documentId)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Storage Bucket ID (ebooks_bucket)</label>
+                  <input name="bucketId" value="${escapeHTML(APPWRITE_CFG.bucketId)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold">Save & Push Live to Appwrite</button>
+                <button type="button" onclick="pullFromAppwriteCloud()" class="px-5 py-3 rounded-xl bg-brand-grey font-bold hover:bg-brand-lightGold">Pull Latest from Cloud ↓</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'visitor-analytics') {
+        const events = DB.analyticsEvents || [];
+        const uniqueSessions = new Set(events.map(e => e.sessionId));
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayVisitors = new Set(events.filter(e => (e.timestamp || '').startsWith(todayStr)).map(e => e.sessionId)).size;
+
+        const sessionCountryMap = {};
+        const sessionDeviceMap = {};
+        const pageCounts = {};
+        events.forEach(e => {
+          sessionCountryMap[e.sessionId] = e.country || 'India';
+          sessionDeviceMap[e.sessionId] = e.device || 'Desktop';
+          if (e.type === 'page_view' && e.meta?.page) {
+            pageCounts[e.meta.page] = (pageCounts[e.meta.page] || 0) + 1;
+          }
+        });
+
+        const countryTotals = {};
+        Object.values(sessionCountryMap).forEach(c => {
+          countryTotals[c] = (countryTotals[c] || 0) + 1;
+        });
+        const sortedCountries = Object.entries(countryTotals).sort((a, b) => b[1] - a[1]);
+        const totalCountryVisitors = Math.max(1, uniqueSessions.size);
+
+        const mobileCount = Object.values(sessionDeviceMap).filter(d => d === 'Mobile').length;
+        const desktopCount = Object.values(sessionDeviceMap).filter(d => d !== 'Mobile').length;
+        const topPages = Object.entries(pageCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+        return `
+          <div class="space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-2xl bg-white border border-brand-gold p-5">
+                <div class="text-xs text-gray-500">Total Unique Visitors</div>
+                <div class="font-heading font-extrabold text-2xl mt-1">${uniqueSessions.size}</div>
+              </div>
+              <div class="rounded-2xl bg-white border border-gray-200 p-5">
+                <div class="text-xs text-gray-500">Today's Visitors</div>
+                <div class="font-heading font-extrabold text-2xl mt-1">${todayVisitors}</div>
+              </div>
+              <div class="rounded-2xl bg-white border border-gray-200 p-5">
+                <div class="text-xs text-gray-500">Total Page Views</div>
+                <div class="font-heading font-extrabold text-2xl mt-1">${events.length}</div>
+              </div>
+              <div class="rounded-2xl bg-white border border-gray-200 p-5">
+                <div class="text-xs text-gray-500">Mobile / Desktop Split</div>
+                <div class="font-heading font-extrabold text-lg mt-1">${mobileCount} Mobile / ${desktopCount} Web</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="rounded-2xl bg-white border border-gray-200 p-6 space-y-4">
+                <div>
+                  <h2 class="font-heading font-extrabold text-base text-brand-black">Visitors by Country / Region</h2>
+                  <p class="text-xs text-brand-muted">Live breakdown of where your readers are visiting from.</p>
+                </div>
+                ${sortedCountries.length ? sortedCountries.map(([country, count]) => {
+                  const pct = Math.round((count / totalCountryVisitors) * 100);
+                  return `
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs font-bold">
+                        <span>${escapeHTML(country)}</span>
+                        <span>${count} visitor${count > 1 ? 's' : ''} (${pct}%)</span>
+                      </div>
+                      <div class="w-full h-2.5 rounded-full bg-brand-grey overflow-hidden">
+                        <div class="h-full rounded-full bg-brand-gold" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('') : `<div class="text-xs text-brand-muted">No visitor sessions recorded yet.</div>`}
+              </div>
+
+              <div class="rounded-2xl bg-white border border-gray-200 p-6 space-y-4">
+                <div>
+                  <h2 class="font-heading font-extrabold text-base text-brand-black">Most Visited Pages</h2>
+                  <p class="text-xs text-brand-muted">Real-time page views across your digital bookstore.</p>
+                </div>
+                ${topPages.length ? topPages.map(([pg, views]) => `
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-brand-grey/70 text-xs">
+                    <span class="font-bold capitalize text-brand-black">${escapeHTML(pg.replace('-', ' '))}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 font-extrabold">${views} views</span>
+                  </div>
+                `).join('') : `<div class="text-xs text-brand-muted">No page views tracked yet.</div>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'viewer-messages') {
+        const msgs = DB.contactMessages || [];
+        return `
+          <div class="space-y-5">
+            <div class="rounded-2xl bg-white border border-gray-200 p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-heading font-extrabold text-base sm:text-lg text-brand-black">Viewer Needs, Book Requests & Direct Messages (${msgs.length})</h2>
+                <p class="text-xs text-brand-muted">Read comments, ebook topic requests, and direct messages sent by your website visitors.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-brand-lightGold text-brand-goldDark text-xs font-extrabold">
+                ${msgs.filter(m => m.status !== 'Resolved').length} Open
+              </span>
+            </div>
+
+            <div class="space-y-3">
+              ${msgs.length ? msgs.map(m => `
+                <div class="rounded-2xl bg-white border ${m.status === 'Resolved' ? 'border-gray-200 opacity-80' : 'border-brand-gold/50'} p-5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span class="px-2.5 py-0.5 rounded-full bg-brand-black text-brand-gold font-extrabold">${escapeHTML(m.topic || 'Direct Message')}</span>
+                      <span class="font-extrabold text-brand-black">${escapeHTML(m.name)}</span>
+                      ${m.email ? `<span class="text-gray-500">(${escapeHTML(m.email)})</span>` : ''}
+                      ${m.country ? `<span class="px-2 py-0.5 rounded bg-brand-grey text-gray-700 font-bold">🌍 ${escapeHTML(m.country)}</span>` : ''}
+                    </div>
+                    <span class="text-[11px] text-gray-400">${new Date(m.createdAt).toLocaleString()}</span>
+                  </div>
+
+                  <p class="text-xs sm:text-sm text-gray-800 bg-brand-grey/60 p-3.5 rounded-xl whitespace-pre-line">${escapeHTML(m.message)}</p>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${m.status === 'Resolved' ? 'bg-green-50 text-brand-green' : 'bg-amber-50 text-amber-700'}">
+                      ${escapeHTML(m.status || 'New')}
+                    </span>
+                    <div class="flex items-center gap-2 text-xs">
+                      <button onclick="toggleMessageResolved('${m.id}')" class="px-3 py-1.5 rounded-lg bg-brand-grey font-bold hover:bg-brand-lightGold">
+                        ${m.status === 'Resolved' ? 'Reopen' : 'Mark Resolved'}
+                      </button>
+                      <button onclick="deleteViewerMessage('${m.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('') : `
+                <div class="rounded-2xl bg-white border border-dashed border-gray-300 p-10 text-center text-xs text-brand-muted">
+                  No viewer comments or direct messages yet. Messages submitted from your website will appear right here.
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'books') {
+        const eb = STATE.editingBookId ? DB.books.find(b => b.id === STATE.editingBookId) : null;
+        return `
+          <div class="space-y-6">
+            <form onsubmit="event.preventDefault(); saveBookFromAdmin(this)" class="rounded-2xl bg-white border border-gray-200 p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-heading font-extrabold text-base">${eb ? `Edit Book: ${escapeHTML(eb.title)}` : 'Add New Ebook (with Front Cover & PDF Upload)'}</h2>
+                ${eb ? `<button type="button" onclick="startEditBook(null)" class="text-xs font-bold text-gray-500">Cancel Edit</button>` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <input id="book-title-input" name="title" required value="${escapeHTML(eb?.title || '')}" oninput="document.getElementById('admin-vertical-cover-preview').innerHTML=renderAdminVerticalCoverPreview()" placeholder="Book Title *" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="subtitle" value="${escapeHTML(eb?.subtitle || '')}" placeholder="Subtitle" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="author" value="${escapeHTML(eb?.author || 'M. Tamilarasan')}" placeholder="Author" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <select id="book-lang-input" name="language" onchange="document.getElementById('admin-vertical-cover-preview').innerHTML=renderAdminVerticalCoverPreview()" class="px-3.5 py-2.5 rounded-xl border border-gray-200 font-bold bg-white">
+                    <option value="English" ${eb?.language === 'English' ? 'selected' : ''}>English</option>
+                    <option value="Tamil" ${eb?.language === 'Tamil' ? 'selected' : ''}>Tamil</option>
+                  </select>
+                  <select name="categoryId" class="px-3.5 py-2.5 rounded-xl border border-gray-200 font-bold bg-white">
+                    ${DB.categories.map(c => `<option value="${c.id}" ${eb?.categoryId === c.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
+                  </select>
+                  <input name="badge" value="${escapeHTML(eb?.badge || 'New Release')}" placeholder="Badge (Bestseller / Featured)" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="originalPrice" type="number" value="${eb?.originalPrice || 499}" placeholder="Original Price (₹)" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="salePrice" type="number" value="${eb?.salePrice || 299}" placeholder="Sale Price (₹)" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="pages" type="number" value="${eb?.pages || 120}" placeholder="Page Count" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input id="book-cover-url-input" name="coverUrl" value="${escapeHTML(eb?.coverImage && !eb.coverImage.startsWith('data:') ? eb.coverImage : '')}" oninput="STATE.draftBookCoverImage=''; document.getElementById('admin-vertical-cover-preview').innerHTML=renderAdminVerticalCoverPreview()" placeholder="Front Cover Image URL (optional)" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                </div>
+
+                <div class="lg:col-span-4 rounded-2xl bg-brand-grey p-4 space-y-3 text-xs">
+                  <div id="admin-vertical-cover-preview">${renderAdminVerticalCoverPreview()}</div>
+                  <label class="block w-full text-center py-2 px-3 rounded-xl bg-white border border-gray-300 font-bold cursor-pointer hover:border-brand-black">
+                    Upload Front Cover Image
+                    <input type="file" accept="image/*" onchange="handleBookCoverUpload(this)" class="hidden" />
+                  </label>
+                  <label class="block w-full text-center py-2 px-3 rounded-xl bg-brand-lightGold border border-brand-gold font-extrabold text-brand-goldDark cursor-pointer">
+                    Upload Full Ebook (.PDF)
+                    <input type="file" accept="application/pdf" onchange="handleBookPdfUpload(this)" class="hidden" />
+                  </label>
+                  <div id="admin-pdf-filename" class="text-[11px] text-center text-gray-600 truncate">
+                    ${eb?.pdfFileName ? `Attached PDF: ${escapeHTML(eb.pdfFileName)}` : 'No external PDF uploaded (Auto-PDF enabled)'}
+                  </div>
+                </div>
+              </div>
+
+              <textarea name="shortDesc" rows="2" placeholder="Short Book Description..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs">${escapeHTML(eb?.shortDesc || '')}</textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <textarea name="sampleText" rows="3" placeholder="Free Demo Sample Pages (separate pages with blank line)..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs">${escapeHTML((eb?.samplePages || []).join('\n\n'))}</textarea>
+                <textarea name="fullText" rows="3" placeholder="Full Licensed Chapters (separate chapters with blank line)..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs">${escapeHTML((eb?.fullChapters || []).join('\n\n'))}</textarea>
+              </div>
+              <button type="submit" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold text-xs">
+                ${eb ? 'Save Book Changes' : 'Publish Ebook to Store'}
+              </button>
+            </form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${DB.books.map(b => `
+                <div class="rounded-2xl bg-white border border-gray-200 p-4 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-14 shrink-0">${renderBookCoverVisual(b)}</div>
+                    <div class="min-w-0">
+                      <div class="font-heading font-extrabold text-sm truncate">${escapeHTML(b.title)}</div>
+                      <div class="text-xs text-brand-muted">${escapeHTML(b.language)} • ${formatCurrency(b.salePrice)}</div>
+                    </div>
+                  </div>
+                  <div class="flex gap-2 shrink-0 text-xs">
+                    <button onclick="startEditBook('${b.id}')" class="px-3 py-1.5 rounded-lg bg-brand-lightGold text-brand-goldDark font-bold">Edit</button>
+                    <button onclick="deleteBookFromAdmin('${b.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'categories') {
+        return `
+          <div class="space-y-6">
+            <form onsubmit="event.preventDefault(); addCategoryFromAdmin(this)" class="rounded-2xl bg-white border border-gray-200 p-6 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <input name="name" required placeholder="Category Name *" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              <input name="color" type="color" value="#C9A227" class="h-10 w-full rounded-xl border border-gray-200 p-1" />
+              <input name="desc" placeholder="Short description" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-black text-brand-gold font-extrabold">+ Add Category</button>
+            </form>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${DB.categories.map(c => `
+                <div class="rounded-2xl bg-white border border-gray-200 p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="w-4 h-4 rounded-full shrink-0" style="background:${c.color}"></span>
+                    <div>
+                      <div class="font-heading font-extrabold text-sm">${escapeHTML(c.name)}</div>
+                      <div class="text-xs text-brand-muted">${escapeHTML(c.desc)}</div>
+                    </div>
+                  </div>
+                  <button onclick="deleteCategoryFromAdmin('${c.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Delete</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'users') {
+        return `
+          <div class="rounded-2xl bg-white border border-gray-200 p-6 space-y-4">
+            <h2 class="font-heading font-extrabold text-base">Registered Readers & Buyers (${DB.customers.length})</h2>
+            ${DB.customers.length ? `
+              <div class="divide-y divide-gray-100">
+                ${DB.customers.map(c => `
+                  <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div class="font-extrabold text-sm">${escapeHTML(c.name)} <span class="text-gray-500 font-normal">(${escapeHTML(c.email)})</span></div>
+                      <div class="text-brand-muted">Phone: ${escapeHTML(c.phone || 'N/A')} • Unlocked Books: <b>${(c.purchasedBookIds || []).length}</b></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full font-bold ${c.status === 'Blocked' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-brand-green'}">${escapeHTML(c.status || 'Active')}</span>
+                      <button onclick="toggleCustomerBlock('${c.id}')" class="px-3 py-1.5 rounded-lg bg-brand-grey font-bold">
+                        ${c.status === 'Blocked' ? 'Activate' : 'Suspend'}
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs text-brand-muted">No registered users yet.</p>`}
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'payment-setup') {
+        const upiPreview = `upi://pay?pa=${encodeURIComponent(DB.settings.upiId)}&pn=${encodeURIComponent(DB.settings.merchantName)}&cu=INR`;
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="event.preventDefault(); savePaymentSettingsFromAdmin(this)" class="lg:col-span-8 rounded-2xl bg-white border border-gray-200 p-6 space-y-4 text-xs">
+              <h2 class="font-heading font-extrabold text-base">UPI, QR & Private Bank Account Configuration</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="font-bold block mb-1">Merchant UPI ID *</label>
+                  <input name="upiId" required value="${escapeHTML(DB.settings.upiId)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Merchant Display Name *</label>
+                  <input name="merchantName" required value="${escapeHTML(DB.settings.merchantName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Payment Countdown Timer (Minutes)</label>
+                  <input name="paymentTimerMinutes" type="number" min="1" max="60" value="${DB.settings.paymentTimerMinutes}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">Custom QR Image URL (Optional)</label>
+                  <input name="customQrUrl" value="${escapeHTML(DB.settings.customQrImage && !DB.settings.customQrImage.startsWith('data:') ? DB.settings.customQrImage : '')}" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-gray-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-heading font-extrabold text-sm">Private Settlement Bank Details</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-brand-black text-brand-gold text-[10px] font-bold">Hidden from Public Storefront</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input name="bankName" value="${escapeHTML(DB.settings.bankDetails.bankName)}" placeholder="Bank Name" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="accountHolder" value="${escapeHTML(DB.settings.bankDetails.accountHolder)}" placeholder="Account Holder Name" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="accountNumber" value="${escapeHTML(DB.settings.bankDetails.accountNumber)}" placeholder="Account Number" class="px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                  <input name="ifscCode" value="${escapeHTML(DB.settings.bankDetails.ifscCode)}" placeholder="IFSC Code" class="px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono" />
+                  <input name="branch" value="${escapeHTML(DB.settings.bankDetails.branch)}" placeholder="Branch" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                  <input name="bankNotes" value="${escapeHTML(DB.settings.bankDetails.notes)}" placeholder="Internal Admin Notes" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                </div>
+              </div>
+
+              <button type="submit" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold">Save Payment & Bank Settings</button>
+            </form>
+
+            <div class="lg:col-span-4 rounded-2xl bg-white border border-gray-200 p-6 text-center space-y-4 h-fit">
+              <h3 class="font-heading font-extrabold text-sm">Live Storefront Payment QR</h3>
+              ${DB.settings.customQrImage && isSafeAssetURL(DB.settings.customQrImage)
+                ? `<img src="${escapeHTML(DB.settings.customQrImage)}" alt="Custom QR" class="w-48 h-48 mx-auto object-contain rounded-xl border border-gray-200 p-2" />`
+                : generateQrCodeSvg(upiPreview)
+              }
+              <label class="block w-full py-2.5 px-4 rounded-xl bg-brand-lightGold border border-brand-gold text-brand-goldDark text-xs font-extrabold cursor-pointer">
+                Upload Custom QR Image
+                <input type="file" accept="image/*" onchange="handleQrImageUpload(this)" class="hidden" />
+              </label>
+              ${DB.settings.customQrImage ? `<button onclick="clearCustomQrImage()" class="text-xs text-red-600 font-bold underline">Reset to Auto-Generated UPI QR</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'tools-manager') {
+        return `
+          <div class="space-y-6">
+            <form onsubmit="event.preventDefault(); addCustomTool(this)" class="rounded-2xl bg-white border border-gray-200 p-6 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <input name="title" required placeholder="New Tool Name *" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              <input name="category" placeholder="Category (e.g. Tax / SIP)" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              <input name="description" placeholder="Short description" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-black text-brand-gold font-extrabold">+ Add Website Tool</button>
+            </form>
+
+            <div class="space-y-3">
+              ${(DB.customTools || []).map(t => `
+                <div class="rounded-2xl bg-white border border-gray-200 p-4 flex items-center justify-between gap-3 text-xs">
+                  <div>
+                    <div class="font-heading font-extrabold text-sm">${escapeHTML(t.title)}</div>
+                    <div class="text-brand-muted">${escapeHTML(t.description)}</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="toggleCustomTool('${t.id}')" class="px-3 py-1.5 rounded-lg font-bold ${t.active ? 'bg-green-50 text-brand-green' : 'bg-gray-100 text-gray-600'}">${t.active ? 'Active' : 'Hidden'}</button>
+                    <button onclick="deleteCustomTool('${t.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">Remove</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'orders') {
+        return `
+          <div class="rounded-2xl bg-white border border-gray-200 p-6 space-y-4">
+            <h2 class="font-heading font-extrabold text-base">Customer Orders & Payment Verification (${DB.orders.length})</h2>
+            ${DB.orders.length ? `
+              <div class="space-y-3">
+                ${DB.orders.map(o => `
+                  <div class="rounded-2xl border border-gray-200 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="space-y-1">
+                      <div class="font-heading font-extrabold text-sm">${escapeHTML(o.id)} • ${escapeHTML(o.customerName)} (${escapeHTML(o.customerEmail)})</div>
+                      <div class="text-brand-muted">Books: <b>${escapeHTML(o.bookTitles.join(', '))}</b> • Amount: <b>${formatCurrency(o.amount)}</b></div>
+                      ${o.utrReference ? `<div class="font-mono text-[11px] text-brand-blue">UTR / Ref: ${escapeHTML(o.utrReference)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-1 rounded-full font-bold ${o.paymentStatus === 'Paid' ? 'bg-green-50 text-brand-green' : 'bg-amber-50 text-amber-700'}">${escapeHTML(o.paymentStatus)}</span>
+                      ${o.paymentStatus !== 'Paid' ? `
+                        <button onclick="verifyAndUnlockOrder('${o.id}', 'Admin Manual Verification')" class="px-4 py-2 rounded-xl bg-brand-green text-white font-extrabold">
+                          Verify & Unlock PDF
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs text-brand-muted">No orders placed yet. Real customer orders will appear here.</p>`}
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'coupons') {
+        const ec = STATE.editingCouponId ? DB.coupons.find(c => c.id === STATE.editingCouponId) : null;
+        return `
+          <div class="space-y-6">
+            <form onsubmit="event.preventDefault(); saveCouponFromAdmin(this)" class="rounded-2xl bg-white border border-gray-200 p-6 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h2 class="font-heading font-extrabold text-base">${ec ? `Edit Coupon: ${escapeHTML(ec.code)}` : 'Create New Offer Coupon'}</h2>
+                ${ec ? `<button type="button" onclick="STATE.editingCouponId=null; renderApp()" class="text-gray-500 font-bold">Cancel</button>` : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                <input name="code" required value="${escapeHTML(ec?.code || '')}" placeholder="CODE (e.g. SAVE25)" class="px-3.5 py-2.5 rounded-xl border border-gray-200 uppercase font-bold" />
+                <select name="type" class="px-3.5 py-2.5 rounded-xl border border-gray-200 font-bold bg-white">
+                  <option value="percent" ${ec?.type === 'percent' ? 'selected' : ''}>Percentage (%)</option>
+                  <option value="fixed" ${ec?.type === 'fixed' ? 'selected' : ''}>Fixed Amount (₹)</option>
+                </select>
+                <input name="value" type="number" required value="${ec?.value || 20}" placeholder="Discount Value" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                <input name="minOrder" type="number" value="${ec?.minOrder || 199}" placeholder="Min Order (₹)" class="px-3.5 py-2.5 rounded-xl border border-gray-200" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-black text-brand-gold font-extrabold">${ec ? 'Update Coupon' : '+ Create Coupon'}</button>
+              </div>
+            </form>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${DB.coupons.map(c => `
+                <div class="rounded-2xl bg-white border border-gray-200 p-4 flex items-center justify-between gap-3 text-xs">
+                  <div>
+                    <div class="font-heading font-extrabold text-sm">${escapeHTML(c.code)} • ${c.type === 'percent' ? c.value + '% OFF' : formatCurrency(c.value) + ' OFF'}</div>
+                    <div class="text-brand-muted">Min Order: ${formatCurrency(c.minOrder)} • Used: ${c.usedCount || 0} times</div>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button onclick="STATE.editingCouponId='${c.id}'; renderApp()" class="px-2.5 py-1.5 rounded-lg bg-brand-lightGold text-brand-goldDark font-bold">Edit</button>
+                    <button onclick="toggleCouponActive('${c.id}')" class="px-2.5 py-1.5 rounded-lg font-bold ${c.active ? 'bg-green-50 text-brand-green' : 'bg-gray-100 text-gray-500'}">${c.active ? 'Active' : 'Off'}</button>
+                    <button onclick="deleteCouponFromAdmin('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">Del</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (STATE.adminTab === 'cms') {
+        return `
+          <form onsubmit="event.preventDefault(); saveCmsAndPolicies(this)" class="rounded-2xl bg-white border border-gray-200 p-6 space-y-5 text-xs">
+            <h2 class="font-heading font-extrabold text-base">Homepage Content, Policies & Master Password</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold block mb-1">Hero Headline</label>
+                <input name="heroHeadline" value="${escapeHTML(DB.cms.heroHeadline)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Top Announcement Bar</label>
+                <input name="announcementBar" value="${escapeHTML(DB.cms.announcementBar)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="font-bold block mb-1">Hero Subheadline</label>
+                <textarea name="heroSubheadline" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200">${escapeHTML(DB.cms.heroSubheadline)}</textarea>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">About Headline</label>
+                <input name="aboutHeadline" value="${escapeHTML(DB.cms.aboutHeadline)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Author Name</label>
+                <input name="authorName" value="${escapeHTML(DB.cms.author.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="font-bold block mb-1">About Millionaire Mind</label>
+                <textarea name="aboutBody" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200">${escapeHTML(DB.cms.aboutBody)}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="font-bold block mb-1">Author Bio</label>
+                <textarea name="authorBio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200">${escapeHTML(DB.cms.author.bio)}</textarea>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold block mb-1">Privacy Policy</label>
+                <textarea name="policyPrivacy" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200">${escapeHTML(DB.cms.policies.privacy)}</textarea>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Terms & Conditions</label>
+                <textarea name="policyTerms" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200">${escapeHTML(DB.cms.policies.terms)}</textarea>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Refund Policy</label>
+                <textarea name="policyRefund" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200">${escapeHTML(DB.cms.policies.refund)}</textarea>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Digital Delivery Policy</label>
+                <textarea name="policyDelivery" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200">${escapeHTML(DB.cms.policies.delivery)}</textarea>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-gray-100">
+              <label class="font-bold block mb-1">Change Permanent Admin Password (Leave blank to keep current)</label>
+              <input type="text" name="newAdminPassword" placeholder="Minimum 6 characters" class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-gray-200" />
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold">Publish All Changes</button>
+          </form>
+        `;
+      }
+
+      if (STATE.adminTab === 'audit') {
+        return `
+          <div class="rounded-2xl bg-white border border-gray-200 p-6 space-y-3">
+            <h2 class="font-heading font-extrabold text-base">Security & Owner Audit Trail</h2>
+            ${DB.auditLogs.length ? DB.auditLogs.map(log => `
+              <div class="py-2.5 border-b last:border-none border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="px-2 py-0.5 rounded bg-brand-grey font-mono font-bold">${escapeHTML(log.action)}</span>
+                  <span class="font-bold ml-2">${escapeHTML(log.target)}</span>
+                  ${log.details ? `<span class="text-brand-muted ml-1">— ${escapeHTML(log.details)}</span>` : ''}
+                </div>
+                <span class="text-[11px] text-gray-400">${new Date(log.timestamp).toLocaleString()}</span>
+              </div>
+            `).join('') : `<p class="text-xs text-brand-muted">No audit events recorded yet.</p>`}
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    // =========================================================================
+    // 13. MAIN APP ROUTER & RENDERER
+    // =========================================================================
+    function renderApp() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      if (STATE.route === 'admin') {
+        root.innerHTML = renderAdminDashboard();
+        renderToast();
+        return;
+      }
+
+      let pageHtml = '';
+      switch (STATE.route) {
+        case 'all-books':
+          pageHtml = renderAllBooksPage();
+          break;
+        case 'book-details':
+          pageHtml = renderBookDetailsPage();
+          break;
+        case 'sample-reader':
+          pageHtml = renderSampleReaderPage();
+          break;
+        case 'full-reader':
+          pageHtml = renderFullReaderPage();
+          break;
+        case 'cart':
+          pageHtml = renderCartPage();
+          break;
+        case 'checkout':
+          pageHtml = renderCheckoutPage();
+          break;
+        case 'qr-payment':
+          pageHtml = renderQrPaymentPage();
+          break;
+        case 'payment-success':
+          pageHtml = renderPaymentSuccessPage();
+          break;
+        case 'library':
+          pageHtml = renderLibraryPage();
+          break;
+        case 'tools':
+          pageHtml = renderToolsPage();
+          break;
+        case 'login':
+          pageHtml = `
+            <div class="max-w-md mx-auto px-4 py-12">
+              <form onsubmit="event.preventDefault(); handleCustomerLogin(this)" class="rounded-3xl border border-gray-200 bg-white p-7 shadow-luxury space-y-4">
+                <h1 class="font-heading font-extrabold text-2xl">Reader Sign In</h1>
+                <p class="text-xs text-brand-muted">Access your unlocked PDF ebooks and digital bookshelf.</p>
+                <input type="email" name="email" required placeholder="Email Address *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <input type="password" name="password" required placeholder="Password *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold text-xs">Sign In →</button>
+                <div class="text-center text-xs pt-2">
+                  New to Millionaire Mind? <button type="button" onclick="navigate('register')" class="font-extrabold text-brand-goldDark underline">Create Reader Account</button>
+                </div>
+              </form>
+            </div>
+          `;
+          break;
+        case 'register':
+          pageHtml = `
+            <div class="max-w-md mx-auto px-4 py-12">
+              <form onsubmit="event.preventDefault(); handleCustomerRegister(this)" class="rounded-3xl border border-gray-200 bg-white p-7 shadow-luxury space-y-4">
+                <h1 class="font-heading font-extrabold text-2xl">Create Reader Account</h1>
+                <p class="text-xs text-brand-muted">Register to save your purchased PDFs permanently.</p>
+                <input name="name" required placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <input type="email" name="email" required placeholder="Email Address *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <input name="phone" placeholder="Phone Number" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <input type="password" name="password" required placeholder="Create Password *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-black text-brand-gold font-heading font-extrabold text-xs">Register Account →</button>
+                <div class="text-center text-xs pt-2">
+                  Already registered? <button type="button" onclick="navigate('login')" class="font-extrabold text-brand-goldDark underline">Sign In</button>
+                </div>
+              </form>
+            </div>
+          `;
+          break;
+        case 'about':
+          pageHtml = `
+            <section class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+              <div class="rounded-3xl bg-brand-black text-white p-8 sm:p-10 space-y-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-brand-gold">OUR MISSION</span>
+                <h1 class="font-heading font-extrabold text-2xl sm:text-4xl">${escapeHTML(DB.cms.aboutHeadline)}</h1>
+                <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${escapeHTML(DB.cms.aboutBody)}</p>
+              </div>
+              <div class="rounded-3xl border border-gray-200 bg-white p-8 flex flex-col sm:flex-row items-center gap-6">
+                <div class="w-20 h-20 rounded-2xl bg-brand-black text-brand-gold font-heading font-extrabold text-2xl flex items-center justify-center shrink-0">MT</div>
+                <div class="space-y-2">
+                  <div class="text-xs font-extrabold uppercase text-brand-goldDark">${escapeHTML(DB.cms.author.role)}</div>
+                  <h2 class="font-heading font-extrabold text-xl">${escapeHTML(DB.cms.author.name)}</h2>
+                  <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${escapeHTML(DB.cms.author.bio)}</p>
+                </div>
+              </div>
+            </section>
+          `;
+          break;
+        case 'contact':
+          pageHtml = `
+            <div class="max-w-2xl mx-auto px-4 py-12">
+              <form onsubmit="event.preventDefault(); submitViewerNeedMessage(this)" class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 shadow-luxury space-y-4">
+                <h1 class="font-heading font-extrabold text-2xl">Direct Message & Book Requests</h1>
+                <p class="text-xs text-brand-muted">Send your ebook topic requests, comments, or support questions directly to the owner.</p>
+                <input name="name" required placeholder="Your Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <input type="email" name="email" required placeholder="Your Email *" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <select name="topic" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-bold bg-white">
+                    <option value="Book Topic Request">Request a New Ebook Topic</option>
+                    <option value="Reader Comment / Feedback">Reader Comment / Feedback</option>
+                    <option value="Payment / Download Help">Payment / Download Help</option>
+                    <option value="Direct Message to Author">Direct Message to Author</option>
+                  </select>
+                  <input name="country" value="${escapeHTML(detectVisitorGeo().country)}" placeholder="Your Country" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+                </div>
+                <textarea name="message" required rows="3" placeholder="Write your comment, book request, or direct message..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-brand-black text-brand-gold text-xs font-extrabold">Send Direct Message →</button>
+              </form>
+            </div>
+          `;
+          break;
+        case 'policy-privacy':
+          pageHtml = renderPolicyPage('Privacy Policy', DB.cms.policies.privacy);
+          break;
+        case 'policy-terms':
+          pageHtml = renderPolicyPage('Terms & Conditions', DB.cms.policies.terms);
+          break;
+        case 'policy-refund':
+          pageHtml = renderPolicyPage('Refund & Cancellation Policy', DB.cms.policies.refund);
+          break;
+        case 'policy-delivery':
+          pageHtml = renderPolicyPage('Digital Product Delivery Policy', DB.cms.policies.delivery);
+          break;
+        default:
+          pageHtml = renderHomePage();
+      }
+
+      const siteContent = `
+        ${renderPublicNavbar()}
+        <main>${pageHtml}</main>
+        ${renderPublicFooter()}
+      `;
+
+      root.innerHTML = `
+        ${renderViewportSwitcherBar()}
+        ${STATE.viewportMode === 'mobile'
+          ? `<div class="mobile-viewport-shell"><div class="mobile-device-frame">${siteContent}</div></div>`
+          : siteContent
+        }
+      `;
+      renderToast();
+    }
+
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace('#', '');
+      if (h && h !== STATE.route) {
+        STATE.route = h;
+        renderApp();
+      }
+    });
+
+    window.onload = async function () {
+      const initialHash = window.location.hash.replace('#', '');
+      if (initialHash) STATE.route = initialHash;
+      await pullFromAppwriteCloud();
+      trackEvent('page_view', { page: STATE.route });
+      renderApp();
+    };
+  </script>
+</body>
+</html>
